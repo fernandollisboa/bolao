@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bolão da virada</title>
+<meta name="claude:search" content="Página de um bolão da Mega da Virada: role seis dados, os números de cada pessoa viram os jogos, e dá pra copiar, mandar o link, marcar na lotérica e conferir o resultado. Visual de recibo de papel.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="nossos números, nossos jogos e a conferência do sorteio">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tô lisa">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="bolão da virada 🎲 quem vai ficar rica?">
+<meta property="og:description" content="nossos números, nossos jogos e a conferência do sorteio">
+<meta property="og:url" content="https://bolao.tolisa.com.br/">
+<meta property="og:image" content="https://bolao.tolisa.com.br/og/virada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315703a'/><g fill='white'><circle cx='10' cy='10' r='3'/><circle cx='22' cy='10' r='3'/><circle cx='16' cy='16' r='3'/><circle cx='10' cy='22' r='3'/><circle cx='22' cy='22' r='3'/></g></svg>">
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body data-cara="recibo">
+<main class="papel">
+  <header>
+    <div class="titulo">
+      <h1>bolão da virada</h1>
+      <p>Mega da Virada, concurso <span id="concurso"></span><br><span id="prazo"></span></p>
+    </div>
+  </header>
+
+  <section id="secDados">
+    <h2>os dadinhos</h2>
+    <p id="dadosTexto">Role 6 dados de verdade e toque nas faces, na ordem em que caíram. Eles embaralham os números do grupo nos jogos. Se quiser, cada pessoa rola o seu: cabem até 11.</p>
+    <div id="mesa" aria-live="polite"></div>
+    <div id="faces" role="group" aria-label="face que caiu"></div>
+    <div class="acoes">
+      <button id="apaga" class="leve">apagar o último</button>
+      <button id="rola" class="leve">rolar pra mim</button>
+    </div>
+    <label id="extraLinha" for="extra"><span id="extraTexto"></span> <input id="extra" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="nº"></label>
+  </section>
+
+  <section id="secResultado" hidden>
+    <h2 id="tituloResultado"></h2>
+    <div id="bolas"></div>
+    <p id="premio" class="grande"></p>
+    <p id="rateio"></p>
+  </section>
+
+  <section id="secJogos" hidden>
+    <h2>os jogos <span id="carimbo" class="carimbo"></span></h2>
+    <div id="jogos"></div>
+    <p id="conta"></p>
+    <div class="acoes">
+      <button id="copia">copiar pro zap</button>
+      <button id="link">copiar o link</button>
+      <button id="imprime">recibo em PDF</button>
+    </div>
+  </section>
+
+  <section id="secAposta" hidden>
+    <h2>na hora de apostar</h2>
+    <ol class="passos">
+      <li><b>Os 8 jogos de 7: no balcão da lotérica.</b> Peça um Bolão Caixa de 11 cotas. São R$ 336, uns R$ 30,55 por pessoa, e cada um sai com o próprio recibo. O app não monta bolão de grupo, só vende cota pronta.</li>
+      <li><b>Os 5 jogos de 6: na mesma lotérica ou no app Loterias Caixa.</b> São R$ 30 e ficam no nome de quem apostar.</li>
+    </ol>
+    <p>Os números são marcados um por um, no volante e no app. O botão abaixo mostra um jogo por vez, já marcado, e lembra onde você parou.</p>
+    <div class="acoes">
+      <button id="marca">marcar jogo por jogo</button>
+      <button id="folha">imprimir os volantes</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>de quem é cada número</h2>
+    <div class="dupla"><div id="volante" class="volante" role="img"></div><dl id="gente"></dl></div>
+  </section>
+
+  <section id="secConfere">
+    <h2>conferir o sorteio</h2>
+    <p id="confereTexto"></p>
+    <form id="confere">
+      <label for="dezenas">as 6 dezenas</label>
+      <input id="dezenas" inputmode="numeric" autocomplete="off" placeholder="04 08 15 16 23 42">
+      <button>conferir</button>
+    </form>
+    <p id="confereErro" role="alert"></p>
+  </section>
+
+  <section id="secTipos" hidden>
+    <h2>por que 7 e não 6 ou 8?</h2>
+    <p>As três formas custam R$ 366 e têm a mesma chance na sena: 1 em 820.719. Muda a chance de pelo menos uma quadra.</p>
+    <table><thead><tr><th>jogos</th><th>preço</th><th>quadra ou mais</th></tr></thead><tbody id="tipos"></tbody></table>
+    <p>Só de 6 dá mais quadra, mas o bolão oficial de 6 aceita no máximo 8 cotas e 10 jogos. Somos 11. Com 7 cabe todo mundo.</p>
+  </section>
+
+  <section>
+    <h2>tem número que sai mais?</h2>
+    <p>Olhamos os 3.099 sorteios da Mega até 15/12/2026.</p>
+    <dl class="fatos">
+      <dt>o que mais saiu</dt><dd>10 <small>365 vezes</small></dd>
+      <dt>o que menos saiu</dt><dd>26 <small>250 vezes</small></dd>
+      <dt>o esperado pra cada um</dt><dd>310 <small>vezes</small></dd>
+    </dl>
+    <p><b>Não ajuda a acertar.</b> Quem tivesse apostado sempre nos 6 mais sorteados até ali, desde o concurso 501, acertaria 0,60 número por jogo. É o mesmo que qualquer outro jogo.</p>
+    <p><b>Ajuda a dividir menos.</b> Muita gente joga data de aniversário. Quando saem 5 dezenas até 31, a quadra tem uns 50% mais ganhadores que o normal, e o prêmio de cada um cai. Por isso, o número que os dados escolhem fica entre 32 e 60.</p>
+  </section>
+
+  <footer>
+    <p><b>Esta página é só a nossa lista de jogos.</b> O que vale pra receber é o recibo original da Caixa. Não é site da Caixa.</p>
+    <p id="caras" hidden>cara: <button data-c="recibo">recibo</button> <button data-c="volante">volante</button> <button data-c="virada">virada</button></p>
+    <p>feito com carinho pelo <a href="https://tolisa.com.br/">tô lisa</a></p>
+  </footer>
+</main>
+
+<dialog id="marcador" aria-labelledby="mTitulo">
+  <div class="mTopo"><b id="mTitulo"></b><button id="mFecha" class="leve" aria-label="fechar">✕</button></div>
+  <p id="mNumeros"></p>
+  <div id="mVolante" class="volante"></div>
+  <div class="acoes"><button id="mVolta" class="leve">voltar</button><button id="mVai">marquei, próximo</button></div>
+</dialog>
+
+<div id="impresso" aria-hidden="true"></div>
+<p id="aviso" role="status"></p>
+
+<script src="qr.js?v=1"></script>
+<script src="dados.js?v=1"></script>
+<script src="jogo.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

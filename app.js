@@ -1,0 +1,294 @@
+{
+  const $ = (i) => document.getElementById(i);
+  const D = DADOS;
+  const f2 = (n) => String(n).padStart(2, '0');
+  const reais = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const pct = (x) => (100 * x).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+  const umEm = (x) => '1 em ' + Math.round(1 / x).toLocaleString('pt-BR');
+  const limpa = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const quando = (iso) =>
+    new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: 'numeric', timeZone: 'America/Sao_Paulo' }).replace(', ', ' às ') + 'h';
+  const guarda = (k, v) => {
+    try {
+      if (v === undefined) return JSON.parse(localStorage.getItem(k));
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch { /* sem localStorage a página funciona igual, só não lembra */ }
+    return null;
+  };
+  const MIN = 6, MAX = D.participantes.length;
+  const local = /^bolao\.tolisa\.com\.br$|\.github\.io$/.test(location.hostname);
+  const SITE = local ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://bolao.tolisa.com.br/';
+
+  // os dados e o número que falta vêm do link; na falta, do dados.js
+  const q = new URLSearchParams(location.search);
+  const doGrupo = new Set(D.participantes.flatMap((p) => p.numeros));
+  const extraBom = (n) => Number.isInteger(n) && n >= 1 && n <= 60 && !doGrupo.has(n);
+  let dados = D.dados || '';
+  if (!D.registrado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
+  let extra = !D.registrado && extraBom(+q.get('numero')) ? +q.get('numero') : 0;
+  let gente = [], jogos = [], sorteadas = null, premiacao = null;
+
+  const linkDaqui = () => {
+    if (D.registrado || (dados === D.dados && !extra)) return SITE;
+    return `${SITE}?dados=${dados}${extra ? '&numero=' + extra : ''}`;
+  };
+
+  // ---------- desenho ----------
+  const PONTOS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const dado = (n) =>
+    `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9"/>${(PONTOS[n] || [])
+      .map((p) => `<circle cx="${12 + 12 * (p % 3)}" cy="${12 + 12 * Math.floor(p / 3)}" r="4.3"/>`).join('')}</svg>`;
+  const volante = (marcados, saiu = []) =>
+    Array.from({ length: 60 }, (_, i) => i + 1)
+      .map((n) => `<span class="${marcados.includes(n) ? 'on' : ''}${saiu.includes(n) ? ' saiu' : ''}">${f2(n)}</span>`).join('');
+  const grupos = () => [7, 8, 6].map((z) => jogos.filter((g) => g.length === z)).filter((g) => g.length);
+  const nomeGrupo = (g) => (g[0].length > 6 ? 'bolão oficial' : 'individuais');
+
+  function avisa(t) {
+    $('aviso').textContent = t;
+    $('aviso').classList.add('vai');
+    clearTimeout(avisa.t);
+    avisa.t = setTimeout(() => $('aviso').classList.remove('vai'), 2200);
+  }
+  async function copia(t, ok) {
+    try {
+      await navigator.clipboard.writeText(t);
+      avisa(ok);
+    } catch {
+      // navegador de dentro do zap às vezes não deixa: seleciona e copia do jeito antigo
+      const a = document.createElement('textarea');
+      a.value = t;
+      a.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(a);
+      a.select();
+      const foi = document.execCommand('copy');
+      a.remove();
+      avisa(foi ? ok : 'não deu pra copiar, abra no navegador');
+    }
+  }
+
+  function texto() {
+    let n = 0;
+    const partes = grupos().map((g) => `*${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}*\n` + g.map((x) => `${++n}) ${x.map(f2).join(' ')}`).join('\n'));
+    return `*BOLÃO DA VIRADA* 🎲 concurso ${D.concurso}\n${dados ? `dados: ${[...dados].join(' ')}\n` : ''}\n${partes.join('\n\n')}\n\n${linkDaqui()}`;
+  }
+
+  function pintaDados() {
+    $('secDados').hidden = D.registrado;
+    $('mesa').innerHTML = Array.from({ length: Math.max(MIN, dados.length) }, (_, i) =>
+      `<i class="${dados[i] ? '' : 'vazio'}">${dado(+dados[i])}</i>`).join('') + `<span class="so-leitor">${dados.length} dados: ${[...dados].join(', ')}</span>`;
+    $('apaga').disabled = !dados;
+    document.querySelectorAll('#faces button').forEach((b) => (b.disabled = dados.length >= MAX));
+    const falta = D.participantes.filter((p) => p.numeros.length < 2).map((p) => p.nome);
+    $('extraLinha').hidden = !falta.length;
+    $('extraTexto').textContent = `O 2º número de ${falta.join(' e ')}. Em branco, os dados escolhem:`;
+  }
+
+  function pintaTudo() {
+    const pronto = D.jogos || dados.length >= MIN;
+    gente = JOGO.completa(D.participantes, dados.length >= MIN ? dados : '', extra);
+    const numeros = gente.flatMap((p) => p.numeros);
+    jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[7], dados) : []);
+    pintaDados();
+    for (const s of ['secJogos', 'secTipos', 'secAposta']) $(s).hidden = !pronto;
+    if (D.registrado) $('secAposta').hidden = true;
+
+    const saiu = sorteadas || [];
+    $('volante').innerHTML = volante(numeros, saiu);
+    $('volante').setAttribute('aria-label', `volante com ${new Set(numeros).size} números do grupo marcados`);
+    $('gente').innerHTML = gente.map((p) => `<dt>${limpa(p.nome)}</dt><dd>${p.numeros
+      .map((n) => `<span class="${saiu.includes(n) ? 'saiu' : ''}">${f2(n)}${n === p.doDado ? '<small> dos dados</small>' : ''}</span>`).join(' · ')}${p.numeros.length < 2 ? ' · <small>falta 1</small>' : ''}</dd>`).join('');
+    if (!pronto) return;
+
+    $('carimbo').textContent = D.registrado ? 'apostado' : dados === D.dados ? 'valendo' : 'rascunho';
+    $('carimbo').className = 'carimbo ' + (D.registrado || dados === D.dados ? 'vale' : '');
+    let n = 0;
+    $('jogos').innerHTML = grupos().map((g) => `<h3>${nomeGrupo(g)} <small>${g.length} jogos de ${g[0].length}</small></h3><ol>${g.map((x) => {
+      const a = x.filter((v) => saiu.includes(v)).length;
+      return `<li class="${a >= 4 ? 'ganhou' : ''}"><i>${++n}</i>${x.map((v) => `<span class="${saiu.includes(v) ? 'saiu' : ''}">${f2(v)}</span>`).join('')}${sorteadas ? `<em>${a}</em>` : ''}</li>`;
+    }).join('')}</ol>`).join('');
+    const c = JOGO.chances(jogos);
+    const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
+    const caixa = D.cota * D.participantes.length;
+    $('conta').innerHTML = `${D.participantes.length} pessoas × ${reais(D.cota)} = ${reais(caixa)}. Os jogos custam <b>${reais(total)}</b> e sobram ${reais(caixa - total)}.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)}). De sena: ${umEm(c.sena)}.`;
+    $('tipos').innerHTML = [6, 7, 8].map((p) => {
+      const g = p === 7 ? jogos : JOGO.gera(numeros, JOGO.PLANOS[p], dados);
+      const x = JOGO.chances(g).quadra;
+      return `<tr class="${p === 7 ? 'nosso' : ''}"><td>${{ 6: '61 de 6', 7: '8 de 7<br>5 de 6', 8: '2 de 8<br>5 de 6' }[p]}</td><td>${{ 6: '61 × R$ 6', 7: '8 × R$ 42<br>5 × R$ 6', 8: '2 × R$ 168<br>5 × R$ 6' }[p]}</td><td><b>${pct(x)}</b><br>${umEm(x)}</td></tr>`;
+    }).join('');
+    pintaResultado();
+  }
+
+  // ---------- resultado ----------
+  function pintaResultado() {
+    $('secResultado').hidden = !sorteadas || !jogos.length;
+    if (!sorteadas || !jogos.length) return;
+    $('tituloResultado').textContent = Date.now() < Date.parse(D.sorteio) ? 'só um teste' : 'saiu o resultado';
+    $('bolas').innerHTML = sorteadas.map((n) => `<span>${f2(n)}</span>`).join('');
+    const s = { sena: 0, quina: 0, quadra: 0 };
+    for (const g of jogos) {
+      const p = JOGO.premios(g, sorteadas);
+      for (const k in s) s[k] += p[k];
+    }
+    const nome = (k) => `${s[k]} ${k}${s[k] > 1 ? 's' : ''}`;
+    const ganhos = ['sena', 'quina', 'quadra'].filter((k) => s[k]);
+    const maior = Math.max(...jogos.map((g) => JOGO.premios(g, sorteadas).acertos));
+    $('premio').textContent = ganhos.length ? `deu ${ganhos.map(nome).join(' + ')}!` : `não foi dessa vez: o melhor jogo fez ${maior}`;
+    let t = ganhos.length ? 'Confira no recibo antes de comemorar.' : 'Continuamos lisas.';
+    if (ganhos.length && premiacao) {
+      const v = s.sena * premiacao[1] + s.quina * premiacao[2] + s.quadra * premiacao[3];
+      if (v) t = `Dá uns ${reais(Math.round(v * 100))}, ou ${reais(Math.round((v * 100) / D.participantes.length))} pra cada. ${t}`;
+    }
+    $('rateio').textContent = t;
+  }
+  const seis = (v) => {
+    const n = (v || []).map(Number);
+    return n.length === 6 && new Set(n).size === 6 && n.every((x) => Number.isInteger(x) && x >= 1 && x <= 60) ? n.sort((a, b) => a - b) : null;
+  };
+  // duas fontes: a API aberta que espelha a Caixa e a da própria Caixa
+  const FONTES = [
+    [`https://loteriascaixa-api.herokuapp.com/api/megasena/${D.concurso}`, (j) => [j.concurso, j.dezenas, j.premiacoes]],
+    [`https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena/${D.concurso}`, (j) => [j.numero, j.listaDezenas, j.listaRateioPremio]],
+  ];
+  async function busca() {
+    for (const [url, le] of FONTES)
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
+        if (!r.ok) continue;
+        const [num, dez, pr] = le(await r.json());
+        const n = seis(dez);
+        if (num !== D.concurso || !n) continue;
+        premiacao = Object.fromEntries((pr || []).map((p) => [p.faixa, Number(p.valorPremio) || 0]));
+        return n;
+      } catch { /* tenta a próxima */ }
+    return null;
+  }
+  async function confereSozinho() {
+    const antes = Date.now() < Date.parse(D.sorteio);
+    $('confereTexto').textContent = `O sorteio é ${quando(D.sorteio)}. ${antes ? 'Depois disso, esta página busca o resultado sozinha e marca os acertos. Quer testar? Digite seis números.' : 'Buscando o resultado…'}`;
+    if (D.resultado) sorteadas = seis(D.resultado);
+    else if (!antes) {
+      const n = await busca();
+      if (n) sorteadas = n;
+      else setTimeout(confereSozinho, 60000);
+    } else setTimeout(confereSozinho, Math.min(Date.parse(D.sorteio) - Date.now() + 1000, 3600000));
+    if (sorteadas) pintaTudo();
+    if (!antes) $('confereTexto').textContent = sorteadas ? 'Resultado do concurso já marcado nos jogos. Confira também no site da Caixa.' : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
+  }
+  $('confere').onsubmit = (e) => {
+    e.preventDefault();
+    const n = seis($('dezenas').value.match(/\d+/g));
+    $('confereErro').textContent = !n ? 'São 6 números diferentes, de 1 a 60.' : !jogos.length ? 'Role os dados primeiro: ainda não tem jogo.' : '';
+    if (!n || !jogos.length) return;
+    sorteadas = n;
+    premiacao = null;
+    pintaTudo();
+    $('secResultado').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // ---------- dados ----------
+  const muda = (d) => {
+    dados = d;
+    pintaTudo();
+    if (local) history.replaceState(null, '', d.length >= MIN ? linkDaqui() : location.pathname);
+  };
+  $('faces').innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<button aria-label="${n}" data-n="${n}">${dado(n)}</button>`).join('');
+  $('faces').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b && dados.length < MAX) muda(dados + b.dataset.n);
+  };
+  $('apaga').onclick = () => muda(dados.slice(0, -1));
+  $('rola').onclick = () => {
+    let d = '';
+    while (d.length < MIN) {
+      const b = crypto.getRandomValues(new Uint8Array(1))[0];
+      if (b < 252) d += 1 + (b % 6);
+    }
+    muda(d);
+  };
+  $('extra').value = extra || '';
+  $('extra').oninput = () => {
+    const v = $('extra').value.trim();
+    const bom = extraBom(+v);
+    $('extra').setAttribute('aria-invalid', String(!!v && !bom));
+    if (v && !bom && v.length > 1) avisa('use um número de 1 a 60 que ninguém deu');
+    extra = bom ? +v : 0;
+    muda(dados);
+  };
+
+  // ---------- levar embora ----------
+  $('copia').onclick = () => copia(texto(), 'jogos copiados');
+  $('link').onclick = () => copia(linkDaqui(), 'link copiado');
+  function recibo() {
+    let n = 0;
+    const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
+    return `<article class="cupom"><h1>BOLÃO DA VIRADA</h1><p>concurso ${D.concurso} · sorteio ${quando(D.sorteio)}</p><p>${D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***'}</p><hr>
+<table>${gente.map((p) => `<tr><td>${limpa(p.nome)}</td><td>${p.numeros.map(f2).join(' ')}</td></tr>`).join('')}</table><hr>
+${grupos().map((g) => `<h2>${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}</h2><table class="jj">${g.map((x) => `<tr><td>${f2(++n)}</td><td>${x.map(f2).join(' ')}</td></tr>`).join('')}</table>`).join('')}<hr>
+<table><tr><td>${D.participantes.length} × ${reais(D.cota)}</td><td>${reais(D.cota * D.participantes.length)}</td></tr><tr><td>jogos</td><td>${reais(total)}</td></tr><tr class="tot"><td>SOBRA</td><td>${reais(D.cota * D.participantes.length - total)}</td></tr></table><hr>
+${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<div class="qr">${qrSvg(linkDaqui(), 'link do bolão')}</div>
+<p>lista de jogos do grupo, não é recibo da Caixa.<br>pra receber, vale o recibo da lotérica</p><p>boa sorte, lisas!</p></article>`;
+  }
+  const imprime = (html) => {
+    $('impresso').innerHTML = html;
+    const t = document.title;
+    document.title = `bolao-da-virada-${D.concurso}`; // o nome que o PDF ganha
+    window.print();
+    document.title = t;
+  };
+  $('imprime').onclick = () => imprime(recibo());
+  $('folha').onclick = () => imprime(`<div class="folhas">${jogos.map((g, i) => `<figure><figcaption>jogo ${i + 1}: ${nomeGrupo([g])}, ${g.length} números</figcaption><div class="volante">${volante(g)}</div></figure>`).join('')}</div>`);
+  // quem imprime pelo menu do navegador também leva o recibo
+  addEventListener('beforeprint', () => {
+    if (jogos.length && !$('impresso').innerHTML) $('impresso').innerHTML = recibo();
+  });
+  // não limpa no afterprint: no iPhone ele dispara antes de o PDF ficar pronto
+
+  // ---------- marcar jogo por jogo ----------
+  let passo = 0;
+  const chaveMarca = () => 'bolao:marca:' + jogos.join('|');
+  function pintaMarca() {
+    guarda(chaveMarca(), passo);
+    const fim = passo >= jogos.length;
+    const g = jogos[passo] || [];
+    $('mTitulo').textContent = fim ? 'todos marcados!' : `jogo ${passo + 1} de ${jogos.length}: ${nomeGrupo([g])}`;
+    $('mNumeros').textContent = fim ? 'Confira o recibo com a lista antes de pagar, e guarde o original.' : g.map(f2).join('  ');
+    $('mVolante').hidden = fim;
+    $('mVolante').innerHTML = volante(g);
+    $('mVolta').disabled = !passo;
+    $('mVai').textContent = fim ? 'começar de novo' : 'marquei, próximo';
+  }
+  $('marca').onclick = () => {
+    passo = Math.min(guarda(chaveMarca()) || 0, jogos.length);
+    pintaMarca();
+    $('marcador').showModal();
+  };
+  $('mVai').onclick = () => {
+    passo = passo >= jogos.length ? 0 : passo + 1;
+    pintaMarca();
+  };
+  $('mVolta').onclick = () => {
+    passo--;
+    pintaMarca();
+  };
+  $('mFecha').onclick = () => $('marcador').close();
+
+  // ---------- cara ----------
+  const veste = (c) => {
+    document.body.dataset.cara = c;
+    document.querySelectorAll('#caras button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
+  };
+  $('caras').hidden = !D.escolhendoCara;
+  $('caras').onclick = (e) => {
+    if (e.target.dataset.c) {
+      veste(e.target.dataset.c);
+      scrollTo(0, 0);
+    }
+  };
+  veste(D.escolhendoCara && ['recibo', 'volante', 'virada'].includes(q.get('cara')) ? q.get('cara') : D.cara);
+
+  $('concurso').textContent = D.concurso;
+  $('prazo').textContent = Date.now() < Date.parse(D.fecha) && !D.registrado ? `apostas até ${quando(D.fecha)}` : `sorteio ${quando(D.sorteio)}`;
+  pintaTudo();
+  confereSozinho();
+}
