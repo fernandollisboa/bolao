@@ -19,18 +19,16 @@
   const local = /^bolao\.tolisa\.com\.br$|\.github\.io$/.test(location.hostname);
   const SITE = local ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://bolao.tolisa.com.br/';
 
-  // os dados e o número que falta vêm do link; na falta, do dados.js
+  // os dados vêm do link até o dados.js dizer quais valem: daí em diante link de rascunho não muda nada
   const q = new URLSearchParams(location.search);
-  const doGrupo = new Set(D.participantes.flatMap((p) => p.numeros));
-  const extraBom = (n) => Number.isInteger(n) && n >= 1 && n <= 60 && !doGrupo.has(n);
   let dados = D.dados || '';
-  if (!D.registrado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
-  let extra = !D.registrado && extraBom(+q.get('numero')) ? +q.get('numero') : 0;
+  const fechado = D.registrado || !!D.dados;
+  const aposta = q.has('apostar'); // ?apostar mostra a parte de quem vai na lotérica
+  if (!fechado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
   let gente = [], jogos = [], sorteadas = null, premiacao = null;
 
   const linkDaqui = () => {
-    if (D.registrado || (dados === D.dados && !extra)) return SITE;
-    return `${SITE}?dados=${dados}${extra ? '&numero=' + extra : ''}`;
+    return fechado ? SITE : `${SITE}?dados=${dados}`;
   };
 
   // ---------- desenho ----------
@@ -74,30 +72,29 @@
   }
 
   function pintaDados() {
-    $('secDados').hidden = D.registrado;
+    $('secDados').hidden = fechado;
+    $('valendo').hidden = !fechado || !dados;
+    $('valendo').innerHTML = [...dados].map((d) => dado(+d)).join('') + `<span class="so-leitor">dados: ${[...dados].join(', ')}</span>`;
     $('mesa').innerHTML = Array.from({ length: Math.max(MIN, dados.length) }, (_, i) =>
       `<i class="${dados[i] ? '' : 'vazio'}">${dado(+dados[i])}</i>`).join('') + `<span class="so-leitor">${dados.length} dados: ${[...dados].join(', ')}</span>`;
     $('apaga').disabled = !dados;
     document.querySelectorAll('#faces button').forEach((b) => (b.disabled = dados.length >= MAX));
-    const falta = D.participantes.filter((p) => p.numeros.length < 2).map((p) => p.nome);
-    $('extraLinha').hidden = !falta.length;
-    $('extraTexto').textContent = `O 2º número de ${falta.join(' e ')}. Em branco, os dados escolhem:`;
   }
 
   function pintaTudo() {
     const pronto = D.jogos || dados.length >= MIN;
-    gente = JOGO.completa(D.participantes, dados.length >= MIN ? dados : '', extra);
+    gente = D.participantes;
     const numeros = gente.flatMap((p) => p.numeros);
     jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[7], dados) : []);
     pintaDados();
-    for (const s of ['secJogos', 'secTipos', 'secAposta']) $(s).hidden = !pronto;
-    if (D.registrado) $('secAposta').hidden = true;
+    for (const s of ['secJogos', 'secTipos']) $(s).hidden = !pronto;
+    $('secAposta').hidden = !aposta || !pronto || D.registrado;
 
     const saiu = sorteadas || [];
     $('volante').innerHTML = volante(numeros, saiu);
     $('volante').setAttribute('aria-label', `volante com ${new Set(numeros).size} números do grupo marcados`);
     $('gente').innerHTML = gente.map((p) => `<dt>${limpa(p.nome)}</dt><dd>${p.numeros
-      .map((n) => `<span class="${saiu.includes(n) ? 'saiu' : ''}">${f2(n)}${n === p.doDado ? '<small> dos dados</small>' : ''}</span>`).join(' · ')}${p.numeros.length < 2 ? ' · <small>falta 1</small>' : ''}</dd>`).join('');
+      .map((n) => `<span class="${saiu.includes(n) ? 'saiu' : ''}">${f2(n)}</span>`).join(' · ')}</dd>`).join('');
     if (!pronto) return;
 
     $('carimbo').textContent = D.registrado ? 'apostado' : dados === D.dados ? 'valendo' : 'rascunho';
@@ -109,8 +106,7 @@
     }).join('')}</ol>`).join('');
     const c = JOGO.chances(jogos);
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
-    const caixa = D.cota * D.participantes.length;
-    $('conta').innerHTML = `${D.participantes.length} pessoas × ${reais(D.cota)} = ${reais(caixa)}. Os jogos custam <b>${reais(total)}</b> e sobram ${reais(caixa - total)}.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)}). De sena: ${umEm(c.sena)}.`;
+    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)}). De sena: ${umEm(c.sena)}.`;
     $('tipos').innerHTML = [6, 7, 8].map((p) => {
       const g = p === 7 ? jogos : JOGO.gera(numeros, JOGO.PLANOS[p], dados);
       const x = JOGO.chances(g).quadra;
@@ -165,7 +161,7 @@
   }
   async function confereSozinho() {
     const antes = Date.now() < Date.parse(D.sorteio);
-    $('confereTexto').textContent = `O sorteio é ${quando(D.sorteio)}. ${antes ? 'Depois disso, esta página busca o resultado sozinha e marca os acertos. Quer testar? Digite seis números.' : 'Buscando o resultado…'}`;
+    $('confereTexto').textContent = `${quando(D.sorteio).replace(' às', ', às')}. ${antes ? 'Os acertos aparecem aqui sozinhos.' : 'Buscando o resultado…'}`;
     if (D.resultado) sorteadas = seis(D.resultado);
     else if (!antes) {
       const n = await busca();
@@ -190,7 +186,7 @@
   const muda = (d) => {
     dados = d;
     pintaTudo();
-    if (local) history.replaceState(null, '', d.length >= MIN ? linkDaqui() : location.pathname);
+    if (local) history.replaceState(null, '', (d.length >= MIN ? linkDaqui() : location.pathname + '?') + (aposta ? '&apostar' : ''));
   };
   $('faces').innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<button aria-label="${n}" data-n="${n}">${dado(n)}</button>`).join('');
   $('faces').onclick = (e) => {
@@ -206,16 +202,6 @@
     }
     muda(d);
   };
-  $('extra').value = extra || '';
-  $('extra').oninput = () => {
-    const v = $('extra').value.trim();
-    const bom = extraBom(+v);
-    $('extra').setAttribute('aria-invalid', String(!!v && !bom));
-    if (v && !bom && v.length > 1) avisa('use um número de 1 a 60 que ninguém deu');
-    extra = bom ? +v : 0;
-    muda(dados);
-  };
-
   // ---------- levar embora ----------
   $('copia').onclick = () => copia(texto(), 'jogos copiados');
   $('link').onclick = () => copia(linkDaqui(), 'link copiado');

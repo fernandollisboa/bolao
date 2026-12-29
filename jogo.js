@@ -42,22 +42,6 @@ const JOGO = (() => {
     return (n) => Math.floor((u32() / 4294967296) * n);
   }
 
-  // quem deu um número só ganha o outro: o que a pessoa disse, ou um dos dados entre 32 e 60
-  function completa(participantes, dados, extra) {
-    const usados = new Set(participantes.flatMap((p) => p.numeros));
-    const rnd = sorteador(`extra|${dados}`);
-    return participantes.map((p) => {
-      if (p.numeros.length > 1) return { ...p, doDado: null };
-      if (extra) return { ...p, numeros: [...p.numeros, extra], doDado: null };
-      if (!dados) return { ...p, doDado: null };
-      const livres = [];
-      for (let n = 32; n <= 60; n++) if (!usados.has(n)) livres.push(n);
-      const n = livres[rnd(livres.length)];
-      usados.add(n);
-      return { ...p, numeros: [...p.numeros, n], doDado: n };
-    });
-  }
-
   // espalha os números pelos jogos e vai trocando de par em par pra repetir o mínimo de quadras
   function gera(numeros, tamanhos, dados, voltas = 60000) {
     const N = [...new Set(numeros)].sort((a, b) => a - b);
@@ -162,6 +146,6 @@ const JOGO = (() => {
     const f = g.length - h;
     return { acertos: h, sena: comb(h, 6), quina: comb(h, 5) * f, quadra: comb(h, 4) * comb(f, 2) };
   }
-  return { PLANOS, TOTAL, comb, completa, gera, chances, preco, premios };
+  return { PLANOS, TOTAL, comb, gera, chances, preco, premios };
 })();
 if (typeof module !== 'undefined') module.exports = JOGO;

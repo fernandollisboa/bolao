@@ -20,11 +20,14 @@ input[aria-invalid=true]{border-color:var(--erro)}
 /* dados */
 #mesa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 #mesa i{flex:0 1 46px;width:calc((100% - 40px)/6);max-width:46px;flex-basis:calc((100% - 40px)/6)}#mesa svg,#faces svg{display:block;width:100%}
-:is(#mesa,#faces) rect{fill:var(--dado);stroke:var(--ink);stroke-width:2}:is(#mesa,#faces) circle{fill:var(--ponto)}
+:is(#mesa,#faces,.fixos) rect{fill:var(--dado);stroke:var(--ink);stroke-width:2}:is(#mesa,#faces,.fixos) circle{fill:var(--ponto)}
 #mesa .vazio rect{fill:none;stroke-dasharray:4 4;opacity:.5}
 #faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px}
 #faces button{padding:4px;background:transparent;border:0;box-shadow:none}
-#extraLinha{display:flex;align-items:center;gap:10px;margin-top:12px}#extra{width:70px;flex:none;text-align:center}
+
+.fixos{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.fixos svg{width:34px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+summary:focus-visible{outline:3px solid var(--foco)}
 
 /* jogos */
 #jogos ol,.passos{margin:0;padding:0;list-style:none}
