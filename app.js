@@ -24,6 +24,7 @@
   let dados = D.dados || '';
   const fechado = D.registrado || !!D.dados;
   if (!fechado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
+  let novos = true; // jogos recém-embaralhados: as bolinhas pulam quando a linha aparece na tela
   let gente = [], jogos = [], sorteadas = null, premiacao = null;
 
   const linkDaqui = () => {
@@ -105,6 +106,8 @@
       const a = x.filter((v) => saiu.includes(v)).length;
       return `<li class="${a >= 4 ? 'ganhou' : ''}"><i>${++n}</i>${x.map((v) => `<span class="${saiu.includes(v) ? 'saiu' : ''}">${f2(v)}</span>`).join('')}${sorteadas ? `<em>${a}</em>` : ''}</li>`;
     }).join('')}</ol>`).join('');
+    if (novos) mostraBolinhas();
+    novos = false;
     const c = JOGO.chances(jogos);
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
     $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)}). De sena: ${umEm(c.sena)}.`;
@@ -116,7 +119,56 @@
     pintaResultado();
   }
 
+  // ---------- animação ----------
+  const parado = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // chama uma vez quando o elemento entra na tela
+  const quandoVir = (els, faz) => {
+    const olho = new IntersectionObserver((vs) => vs.forEach((v) => {
+      if (!v.isIntersecting) return;
+      olho.unobserve(v.target);
+      faz(v.target);
+    }), { threshold: 0.4 });
+    els.forEach((e) => olho.observe(e));
+  };
+  function mostraBolinhas() {
+    if (parado) return;
+    const linhas = document.querySelectorAll('#jogos li');
+    linhas.forEach((l) => l.classList.add('espera'));
+    quandoVir(linhas, (l) => l.classList.replace('espera', 'pula'));
+  }
+  // notas e moedas caindo: poucas na foto, muitas quando tem prêmio
+  const grana = (n, dura) => Array.from({ length: n }, (_, i) => {
+    const r = Math.random;
+    return `<b class="${i % 3 ? 'nota' : 'moeda'}" style="left:${Math.round(((i + r()) / n) * 96)}%;--vai:${Math.round(r() * 80 - 40)}px;animation-duration:${(dura * (0.8 + r() * 0.5)).toFixed(1)}s;animation-delay:${(-r() * dura).toFixed(1)}s"><i></i></b>`;
+  }).join('');
+  if (!parado) {
+    $('chuva').innerHTML = grana(9, 9);
+    // fora da tela tudo para, pra não gastar bateria
+    new IntersectionObserver(([v]) => document.querySelector('header').classList.toggle('dorme', !v.isIntersecting)).observe(document.querySelector('header'));
+  }
+  function festa() {
+    if (parado) return;
+    document.querySelector('.festa')?.remove();
+    const f = document.createElement('div');
+    f.className = 'festa';
+    f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = grana(36, 3).replace(/animation-delay:-/g, 'animation-delay:');
+    document.body.append(f);
+    setTimeout(() => f.remove(), 7500);
+  }
+  // recomeça uma animação que já rodou
+  const denovo = (e, c) => {
+    e.classList.remove(c);
+    void e.offsetWidth;
+    e.classList.add(c);
+  };
+  const ficha = document.querySelector('.diva');
+  quandoVir([ficha], () => ficha.classList.add('rolou'));
+  ficha.onclick = () => denovo(ficha, 'rolou');
+  $('placa').onclick = () => denovo($('placa'), 'cutucada');
+
   // ---------- resultado ----------
+  let festejada = null;
   function pintaResultado() {
     $('secResultado').hidden = !sorteadas || !jogos.length;
     if (!sorteadas || !jogos.length) return;
@@ -137,6 +189,8 @@
       if (v) t = `Dá uns ${reais(Math.round(v * 100))}, ou ${reais(Math.round((v * 100) / D.participantes.length))} pra cada. ${t}`;
     }
     $('rateio').textContent = t;
+    if (ganhos.length && festejada !== sorteadas) festa();
+    festejada = sorteadas;
   }
   const seis = (v) => {
     const n = (v || []).map(Number);
@@ -197,6 +251,7 @@
   // ---------- dados ----------
   const muda = (d) => {
     dados = d;
+    novos = true;
     pintaTudo();
     if (local) history.replaceState(null, '', d.length >= MIN ? linkDaqui() : location.pathname);
   };
