@@ -27,6 +27,8 @@ input[aria-invalid=true]{border-color:var(--erro)}
 
 .fixos{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.fixos svg{width:34px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+summary:has(h2){text-decoration:none;list-style:none;justify-content:space-between}summary::-webkit-details-marker{display:none}summary h2{margin:0}
+summary:has(h2)::after{content:'+';font-size:var(--h2);line-height:1}[open]>summary:has(h2)::after{content:'−'}[open]>summary{margin-bottom:10px}
 summary:focus-visible{outline:3px solid var(--foco)}
 
 /* jogos */

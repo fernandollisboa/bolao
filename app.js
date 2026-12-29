@@ -23,7 +23,6 @@
   const q = new URLSearchParams(location.search);
   let dados = D.dados || '';
   const fechado = D.registrado || !!D.dados;
-  const aposta = q.has('apostar'); // ?apostar mostra a parte de quem vai na lotérica
   if (!fechado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
   let gente = [], jogos = [], sorteadas = null, premiacao = null;
 
@@ -88,7 +87,7 @@
     jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[7], dados) : []);
     pintaDados();
     for (const s of ['secJogos', 'secTipos']) $(s).hidden = !pronto;
-    $('secAposta').hidden = !aposta || !pronto || D.registrado;
+    $('secAposta').hidden = !pronto || D.registrado;
 
     const saiu = sorteadas || [];
     $('volante').innerHTML = volante(numeros, saiu);
@@ -186,7 +185,7 @@
   const muda = (d) => {
     dados = d;
     pintaTudo();
-    if (local) history.replaceState(null, '', (d.length >= MIN ? linkDaqui() : location.pathname + '?') + (aposta ? '&apostar' : ''));
+    if (local) history.replaceState(null, '', d.length >= MIN ? linkDaqui() : location.pathname);
   };
   $('faces').innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<button aria-label="${n}" data-n="${n}">${dado(n)}</button>`).join('');
   $('faces').onclick = (e) => {
