@@ -28,6 +28,7 @@
   let gente = [], jogos = [], sorteadas = null, premiacao = null;
   let oficial = null; // as dezenas da Caixa (ou do dados.js); o que alguém digita fica só em sorteadas e nunca passa por resultado
   let testeDeAntes = false;
+  const TESTE = q.has('teste'); // ?teste no link: deixa digitar dezenas de mentira pra ver como fica
 
   const linkDaqui = () => {
     return fechado ? SITE : `${SITE}?dados=${dados}`;
@@ -259,6 +260,7 @@
   }
   async function confereSozinho() {
     const antes = Date.now() < Date.parse(D.sorteio);
+    $('confere').hidden = !TESTE; // sem o ?teste, só dá pra digitar se já sorteou e a busca falhou
     $('confereTexto').textContent = `${quando(D.sorteio).replace(' às', ', às')}. ${antes ? 'Os acertos aparecem aqui sozinhos.' : 'Buscando o resultado…'}`;
     if (antes) return void setTimeout(confereSozinho, Math.min(Date.parse(D.sorteio) - Date.now() + 1000, 3600000));
     // passou da hora: o teste que alguém fez antes some, pra não parecer resultado
@@ -281,6 +283,7 @@
     }
     // as dezenas às vezes saem antes dos valores: continua buscando até a quadra ter preço
     if (!oficial || !premiacao?.[3]) setTimeout(confereSozinho, 60000);
+    $('confere').hidden = !TESTE && !!oficial;
     if (!oficial) $('abreConfere').open = true; // já sorteou e a busca não achou: mostra onde digitar
     $('confereTexto').textContent = oficial ? `O resultado foi ${oficial.map(f2).join(' ')}. Confira também no site da Caixa.` : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
   }
