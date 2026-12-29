@@ -3,6 +3,7 @@ const DADOS = {
   concurso: 3100,
   sorteio: '2027-01-01T11:00:00-03:00',
   cota: 3360, // centavos por pessoa
+  plano: 6, // 61 jogos de 6 (no app, cada número a mais só encarece); 7 é 8 jogos de 7 + 5 de 6
   cara: 'virada', // recibo, volante ou virada
   escolhendoCara: false, // true põe de volta o "cara:" do pé da página
   participantes: [

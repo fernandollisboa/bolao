@@ -43,6 +43,9 @@ summary:focus-visible{outline:3px solid var(--foco)}
 #jogos li i{font-style:normal;width:24px;flex:none;color:var(--ink2);font-size:.85em}
 #jogos li span,#bolas span{flex:0 1 36px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--bola);color:var(--sobreBola);font-variant-numeric:tabular-nums}
 #jogos li em{margin-left:auto;font-style:normal;padding-left:6px}
+#jogos.curto li:nth-child(n+11):not(.ganhou){display:none}
+.todos{width:100%;margin:12px 0 16px}
+.planos{font-size:.84em}.planos :is(th,td){padding-right:6px}.planos td{white-space:nowrap}
 #jogos li.ganhou{background:var(--ganhou)}#jogos li.ganhou em{font-weight:700}
 #jogos li .saiu,.volante .saiu.on,#bolas span{background:var(--saiu)!important;color:var(--sobreSaiu)!important}
 #gente .saiu{background:var(--saiu);color:var(--sobreSaiu);padding:0 5px;border-radius:4px}
@@ -155,7 +158,7 @@ body h1.placa{position:relative;display:inline-block;margin:0;padding:.23em .32e
 @keyframes abre{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes carimba{from{opacity:0;transform:rotate(-4deg) scale(2.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 
-/* ---- papel de verdade: o cupom e a folha de volantes, iguais em qualquer cara ---- */
+/* ---- papel de verdade: o cupom, igual em qualquer cara ---- */
 @page{size:A4;margin:10mm}
 @media print{
   .escondida{opacity:1}
@@ -165,10 +168,7 @@ body h1.placa{position:relative;display:inline-block;margin:0;padding:.23em .32e
   .cupom{width:88mm;margin:0 auto;padding:7mm 6mm;border:1px dashed #999;text-align:center;break-inside:avoid;background:#fff}
   .cupom h1{font:400 36px/1 'VT323',monospace;color:#000;margin:0 0 4px;text-shadow:none}.cupom h2{font:400 18px/1 'VT323',monospace;margin:7px 0 2px;text-align:left;text-transform:uppercase}
   .cupom p{margin:0 0 3px}.cupom hr{border:0;border-top:1px dashed #000;margin:7px 0}
-  .cupom table{margin:0}.cupom td{border:0;padding:0}.cupom td:last-child{padding:0}.cupom .jj{font-size:19px;line-height:1.08}.cupom .tot{font-size:20px}
+  .cupom table{margin:0}.cupom td{border:0;padding:0}.cupom td:last-child{padding:0}.cupom .jj{font-size:14px;line-height:1.15}.cupom .jj td{white-space:nowrap}.cupom .tot{font-size:20px}
   .dd svg{width:8mm;margin:0 1mm}.dd rect{fill:#fff;stroke:#000;stroke-width:2}.dd circle{fill:#000}
   .qr svg{width:26mm;height:26mm;margin:1mm auto;display:block}
-  .folhas{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm;font-family:system-ui,sans-serif}
-  .folhas figure{margin:0;break-inside:avoid}.folhas figcaption{font-size:12px;margin-bottom:1mm}
-  .folhas .volante{background:#fff;padding:0;gap:.6mm}.folhas .volante span{font-size:9px;color:#444;border-color:#bbb}.folhas .volante .on{background:#000;color:#fff;border-color:#000}
 }

@@ -1,7 +1,8 @@
 // a conta do bolão, sem tela: sorteio pelos dadinhos, chances e prêmios.
 // só usa inteiro, então os mesmos dados dão os mesmos jogos em qualquer aparelho
 const JOGO = (() => {
-  const PLANOS = { 6: Array(61).fill(6), 7: [...Array(8).fill(7), ...Array(5).fill(6)], 8: [8, 8, ...Array(5).fill(6)] };
+  // o tamanho de cada jogo. 6, 7 e 8 gastam os mesmos R$ 366; os "so" não têm jogo de 6 pra completar e ficam em R$ 336
+  const PLANOS = { 6: Array(61).fill(6), 7: [...Array(8).fill(7), ...Array(5).fill(6)], 8: [8, 8, ...Array(5).fill(6)], so7: Array(8).fill(7), so8: [8, 8] };
 
   const comb = (n, k) => {
     if (k < 0 || k > n) return 0;
@@ -114,7 +115,7 @@ const JOGO = (() => {
       .sort((a, b) => b.length - a.length || a.reduce((r, n, i) => r || n - b[i], 0));
   }
 
-  // chance exata: conta todos os sorteios possíveis que acertam 4 ou mais em algum jogo
+  // chance exata: conta todos os sorteios possíveis que acertam 4 ou mais (e 5 ou mais) em algum jogo
   function chances(jogos) {
     const N = [...new Set(jogos.flat())].sort((a, b) => a - b);
     const bit = (v) => v.reduce((m, n) => m | (1 << N.indexOf(n)), 0);
@@ -125,18 +126,26 @@ const JOGO = (() => {
       return c;
     };
     let quadra = 0;
+    let quina = 0;
     for (const k of [4, 5, 6]) {
       let bons = 0;
+      let otimos = 0;
       const anda = (i, falta, m) => {
-        if (!falta) return void (bits.some((b) => conta(b & m) >= 4) && bons++);
+        if (!falta) {
+          const maior = bits.reduce((x, b) => Math.max(x, conta(b & m)), 0);
+          if (maior >= 4) bons++;
+          if (maior >= 5) otimos++;
+          return;
+        }
         for (; i <= N.length - falta; i++) anda(i + 1, falta - 1, m | (1 << i));
       };
       anda(0, k, 0);
       quadra += bons * comb(60 - N.length, 6 - k);
+      quina += otimos * comb(60 - N.length, 6 - k);
     }
     const senas = new Set();
     for (const g of jogos) for (const s of combinacoes(g, 6)) senas.add(s.join());
-    return { quadra: quadra / TOTAL, sena: senas.size / TOTAL };
+    return { quadra: quadra / TOTAL, quina: quina / TOTAL, sena: senas.size / TOTAL };
   }
 
   const preco = (g) => 600 * comb(g.length, 6); // centavos

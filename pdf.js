@@ -2,7 +2,7 @@
 // Script comum: reciboPdf fica global pro app.js. Precisa do qr.js antes.
 /* global qrMatriz */
 
-// blocos: { titulo }, { centro, menor }, { sub }, { par: [esquerda, direita], grande }, { corte: true }, { dados: '4162535' }, { qr: link }
+// blocos: { titulo }, { centro, menor }, { sub }, { par: [esquerda, direita], grande }, { duas: [jogo, jogo] }, { corte: true }, { dados: '4162535' }, { qr: link }
 // eslint-disable-next-line no-unused-vars
 async function reciboPdf(blocos) {
   const L = 333, M = 24, E = 4; // largura e margem em px de tela (333 px = 88 mm), e quantos pontos cada px ganha
@@ -36,6 +36,9 @@ async function reciboPdf(blocos) {
         poe(b.par[0], px, 'left');
         poe(b.par[1], px, 'right');
         y += px + 2;
+      } else if (b.duas) {
+        b.duas.forEach((t, i) => poe(t, 16, i ? 'right' : 'left'));
+        y += 20;
       } else if (b.corte) {
         y += 7;
         if (vale) for (let i = M; i < L - M; i += 7) x.fillRect(i, y, 4, 1);

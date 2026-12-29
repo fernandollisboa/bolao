@@ -40,7 +40,7 @@
     Array.from({ length: 60 }, (_, i) => i + 1)
       .map((n) => `<span class="${marcados.includes(n) ? 'on' : ''}${saiu.includes(n) ? ' saiu' : ''}">${f2(n)}</span>`).join('');
   const grupos = () => [7, 8, 6].map((z) => jogos.filter((g) => g.length === z)).filter((g) => g.length);
-  const nomeGrupo = (g) => (g[0].length > 6 ? 'bolão oficial' : 'individuais');
+  const nomeGrupo = (g) => `${g.length} jogos de ${g[0].length}`;
 
   function avisa(t) {
     $('aviso').textContent = t;
@@ -67,7 +67,7 @@
 
   function texto() {
     let n = 0;
-    const partes = grupos().map((g) => `*${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}*\n` + g.map((x) => `${++n}) ${x.map(f2).join(' ')}`).join('\n'));
+    const partes = grupos().map((g) => `*${nomeGrupo(g)}*\n` + g.map((x) => `${++n}) ${x.map(f2).join(' ')}`).join('\n'));
     return `*BOLÃO DA VIRADA* 🎲 concurso ${D.concurso}\n${dados ? `dados: ${[...dados].join(' ')}\n` : ''}\n${partes.join('\n\n')}\n\n${linkDaqui()}`;
   }
 
@@ -85,7 +85,7 @@
     const pronto = D.jogos || dados.length >= MIN;
     gente = D.participantes;
     const numeros = gente.flatMap((p) => p.numeros);
-    jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[7], dados) : []);
+    jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[D.plano], dados) : []);
     pintaDados();
     for (const s of ['secJogos', 'secTipos']) $(s).hidden = !pronto;
     $('secAposta').hidden = D.registrado;
@@ -102,21 +102,46 @@
     $('carimbo').textContent = D.registrado ? 'apostado' : dados === D.dados ? 'valendo' : 'rascunho';
     $('carimbo').className = 'carimbo ' + (D.registrado || dados === D.dados ? 'vale' : '');
     let n = 0;
-    $('jogos').innerHTML = grupos().map((g) => `<h3>${nomeGrupo(g)} <small>${g.length} jogos de ${g[0].length}</small></h3><ol>${g.map((x) => {
+    $('jogos').innerHTML = grupos().map((g) => `<h3>${nomeGrupo(g)}</h3><ol>${g.map((x) => {
       const a = x.filter((v) => saiu.includes(v)).length;
       return `<li class="${a >= 4 ? 'ganhou' : ''}"><i>${++n}</i>${x.map((v) => `<span class="${saiu.includes(v) ? 'saiu' : ''}">${f2(v)}</span>`).join('')}${sorteadas ? `<em>${a}</em>` : ''}</li>`;
     }).join('')}</ol>`).join('');
+    $('todos').hidden = jogos.length <= 10;
+    pintaCurto();
+    if ($('abreTipos').open) comparaPlanos();
     if (novos) mostraBolinhas();
     novos = false;
     const c = JOGO.chances(jogos);
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
-    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)}). De sena: ${umEm(c.sena)}.`;
-    $('tipos').innerHTML = [6, 7, 8].map((p) => {
-      const g = p === 7 ? jogos : JOGO.gera(numeros, JOGO.PLANOS[p], dados);
-      const x = JOGO.chances(g).quadra;
-      return `<tr class="${p === 7 ? 'nosso' : ''}"><td>${{ 6: '61 de 6', 7: '8 de 7<br>5 de 6', 8: '2 de 8<br>5 de 6' }[p]}</td><td>${{ 6: '61 × R$ 6', 7: '8 × R$ 42<br>5 × R$ 6', 8: '2 × R$ 168<br>5 × R$ 6' }[p]}</td><td><b>${pct(x)}</b><br>${umEm(x)}</td></tr>`;
-    }).join('');
+    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)})<br>de quina ou mais: ${pct(c.quina)} (${umEm(c.quina)})<br>de sena: ${umEm(c.sena)}`;
     pintaResultado();
+  }
+
+  // ---------- a lista comprida e a comparação ----------
+  // só os 10 primeiros aparecem (e os premiados, sempre), até tocar em "ver os 61 jogos"
+  const pintaCurto = () => {
+    const curto = $('jogos').classList.contains('curto');
+    $('todos').textContent = curto ? `ver os ${jogos.length} jogos` : 'ver só os 10 primeiros';
+    $('todos').setAttribute('aria-expanded', String(!curto));
+  };
+  $('todos').onclick = () => {
+    if (!$('jogos').classList.toggle('curto')) return pintaCurto();
+    pintaCurto();
+    $('todos').scrollIntoView({ block: 'center' });
+  };
+  // a conta dos quatro planos demora um tico: só faz quando alguém abre, e uma vez por rolada
+  let comparou = null;
+  $('abreTipos').ontoggle = () => $('abreTipos').open && comparaPlanos();
+  function comparaPlanos() {
+    if (comparou === dados) return;
+    comparou = dados;
+    const numeros = gente.flatMap((p) => p.numeros);
+    const celula = (x, casas) => `<td><b>${(x * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%</b><br>${umEm(x)}</td>`;
+    $('tipos').innerHTML = [[6, '61 de 6'], [7, '8 de 7 +<br>5 de 6'], ['so7', '8 de 7'], ['so8', '2 de 8']].map(([p, nome]) => {
+      const g = JOGO.gera(numeros, JOGO.PLANOS[p], dados);
+      const c = JOGO.chances(g);
+      return `<tr class="${p === D.plano ? 'nosso' : ''}"><td>${nome}<br><small>${reais(g.reduce((s, x) => s + JOGO.preco(x), 0)).replace(',00', '')}</small></td>${celula(c.quadra, 2)}${celula(c.quina, 3)}${celula(c.sena, 5)}</tr>`;
+    }).join('');
   }
 
   // ---------- animação ----------
@@ -199,7 +224,7 @@
     const ganhos = ['sena', 'quina', 'quadra'].filter((k) => s[k]);
     const maior = Math.max(...jogos.map((g) => JOGO.premios(g, sorteadas).acertos));
     $('premio').textContent = ganhos.length ? `deu ${ganhos.map(nome).join(' + ')}!` : `não foi dessa vez: o melhor jogo fez ${maior}`;
-    let t = ganhos.length ? 'Confira no recibo antes de comemorar.' : 'Continuamos lisas.';
+    let t = ganhos.length ? 'Confira na Caixa antes de comemorar.' : 'Continuamos lisas.';
     if (ganhos.length && premiacao) {
       const v = s.sena * premiacao[1] + s.quina * premiacao[2] + s.quadra * premiacao[3];
       if (v) t = `Dá uns ${reais(Math.round(v * 100))}, ou ${reais(Math.round((v * 100) / D.participantes.length))} pra cada. ${t}`;
@@ -308,23 +333,18 @@
   // ---------- levar embora ----------
   $('copia').onclick = () => copia(texto(), 'jogos copiados');
   $('link').onclick = () => copia(linkDaqui(), 'link copiado');
+  // no recibo os jogos vão dois por linha
+  const emDupla = (g) => g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)]));
   function recibo() {
     let n = 0;
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
     return `<article class="cupom"><h1>BOLÃO DA VIRADA</h1><p>concurso ${D.concurso} · sorteio ${quando(D.sorteio)}</p><p>${D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***'}</p><hr>
 <table>${gente.map((p) => `<tr><td>${limpa(p.nome)}</td><td>${p.numeros.map(f2).join(' ')}</td></tr>`).join('')}</table><hr>
-${grupos().map((g) => `<h2>${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}</h2><table class="jj">${g.map((x) => `<tr><td>${f2(++n)}</td><td>${x.map(f2).join(' ')}</td></tr>`).join('')}</table>`).join('')}<hr>
+${grupos().map((g) => `<h2>${nomeGrupo(g)}</h2><table class="jj">${emDupla(g).map((par) => `<tr>${par.map((x) => `<td>${f2(++n)}: ${x.map(f2).join(' ')}</td>`).join('')}</tr>`).join('')}</table>`).join('')}<hr>
 <table><tr><td>${D.participantes.length} × ${reais(D.cota)}</td><td>${reais(D.cota * D.participantes.length)}</td></tr><tr><td>jogos</td><td>${reais(total)}</td></tr><tr class="tot"><td>SOBRA</td><td>${reais(D.cota * D.participantes.length - total)}</td></tr></table><hr>
 ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<div class="qr">${qrSvg(linkDaqui(), 'link do bolão')}</div>
-<p>lista de jogos do grupo, não é recibo da Caixa.<br>pra receber, vale o recibo da lotérica</p><p>boa sorte, lisas!</p></article>`;
+<p>lista de jogos do grupo, não é recibo da Caixa.<br>pra receber, vale a aposta registrada na Caixa.<br>prêmio dividido igual por ${D.participantes.length}</p><p>boa sorte, lisas!</p></article>`;
   }
-  const imprime = (html) => {
-    $('impresso').innerHTML = html;
-    const t = document.title;
-    document.title = `bolao-da-virada-${D.concurso}`; // o nome que o PDF ganha
-    window.print();
-    document.title = t;
-  };
   // o mesmo recibo, em blocos pro pdf.js (mudou um, mude o outro)
   function blocosRecibo() {
     let n = 0;
@@ -337,7 +357,7 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
       { corte: true },
       ...gente.map((p) => ({ par: [p.nome, p.numeros.map(f2).join(' ')] })),
       { corte: true },
-      ...grupos().flatMap((g) => [{ sub: `${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}` }, ...g.map((x) => ({ par: [f2(++n), x.map(f2).join(' ')], grande: true }))]),
+      ...grupos().flatMap((g) => [{ sub: nomeGrupo(g) }, ...emDupla(g).map((par) => ({ duas: par.map((x) => `${f2(++n)}: ${x.map(f2).join(' ')}`) }))]),
       { corte: true },
       { par: [`${D.participantes.length} × ${reais(D.cota)}`, reais(junto)] },
       { par: ['jogos', reais(total)] },
@@ -346,7 +366,8 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
       ...(dados ? [{ dados }] : []),
       { qr: linkDaqui() },
       { centro: 'lista de jogos do grupo, não é recibo da Caixa.', menor: true },
-      { centro: 'pra receber, vale o recibo da lotérica', menor: true },
+      { centro: 'pra receber, vale a aposta registrada na Caixa.', menor: true },
+      { centro: `prêmio dividido igual por ${D.participantes.length}`, menor: true },
       { centro: 'boa sorte, lisas!' },
     ];
   }
@@ -376,7 +397,6 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
     }
   };
   document.fonts.load('20px VT323'); // já deixa a letra do recibo pronta: o compartilhar não espera download
-  $('folha').onclick = () => imprime(`<div class="folhas">${jogos.map((g, i) => `<figure><figcaption>jogo ${i + 1}: ${nomeGrupo([g])}, ${g.length} números</figcaption><div class="volante">${volante(g)}</div></figure>`).join('')}</div>`);
   // quem imprime pelo menu do navegador também leva o recibo
   addEventListener('beforeprint', () => {
     if (jogos.length && !$('impresso').innerHTML) $('impresso').innerHTML = recibo();
@@ -390,8 +410,8 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
     guarda(chaveMarca(), passo);
     const fim = passo >= jogos.length;
     const g = jogos[passo] || [];
-    $('mTitulo').textContent = fim ? 'todos marcados!' : `jogo ${passo + 1} de ${jogos.length}: ${nomeGrupo([g])}`;
-    $('mNumeros').textContent = fim ? 'Confira o recibo com a lista antes de pagar, e guarde o original.' : g.map(f2).join('  ');
+    $('mTitulo').textContent = fim ? 'todos marcados!' : `jogo ${passo + 1} de ${jogos.length}`;
+    $('mNumeros').textContent = fim ? 'Confira o carrinho com a lista antes de pagar, e tire print das apostas.' : g.map(f2).join('  ');
     $('mVolante').hidden = fim;
     $('mVolante').innerHTML = volante(g);
     $('mVolta').disabled = !passo;
