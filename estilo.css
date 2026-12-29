@@ -159,7 +159,7 @@ body h1.placa{position:relative;display:inline-block;margin:0;padding:.23em .32e
 @keyframes pendura{0%,100%{transform:rotate(5deg) translateY(2px)}20%{transform:rotate(26deg) translateY(4px)}45%{transform:rotate(-8deg) translateY(2px)}70%{transform:rotate(12deg) translateY(2px)}}
 @keyframes pula{from{transform:scale(0) translateY(12px)}to{transform:none}}
 @keyframes abre{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@keyframes brilha{from{text-shadow:0 0 5px rgba(31,214,122,.25)}to{color:#4df0a0;text-shadow:0 0 8px rgba(31,214,122,.9),0 0 26px rgba(31,214,122,.75)}}
+@keyframes brilha{from{text-shadow:0 0 5px rgba(31,214,122,.25)}to{text-shadow:0 0 8px rgba(31,214,122,.9),0 0 26px rgba(31,214,122,.75)}}
 @keyframes carimba{from{opacity:0;transform:rotate(-4deg) scale(2.4)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 
 /* ---- papel de verdade: o cupom, igual em qualquer cara ---- */
