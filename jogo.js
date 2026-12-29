@@ -116,7 +116,9 @@ const JOGO = (() => {
   }
 
   // chance exata: conta todos os sorteios possíveis que acertam 4 ou mais (e 5 ou mais) em algum jogo
-  function chances(jogos) {
+  // com o que a quadra e a quina pagaram, diz também a chance de o prêmio passar do que os jogos custam
+  function chances(jogos, pagou = { quadra: 0, quina: 0 }) {
+    const custo = jogos.reduce((s, g) => s + preco(g), 0);
     const N = [...new Set(jogos.flat())].sort((a, b) => a - b);
     const bit = (v) => v.reduce((m, n) => m | (1 << N.indexOf(n)), 0);
     const bits = jogos.map(bit);
@@ -127,12 +129,23 @@ const JOGO = (() => {
     };
     let quadra = 0;
     let quina = 0;
+    let lucro = 0;
     for (const k of [4, 5, 6]) {
       let bons = 0;
       let otimos = 0;
+      let pagos = 0;
       const anda = (i, falta, m) => {
         if (!falta) {
-          const maior = bits.reduce((x, b) => Math.max(x, conta(b & m)), 0);
+          let maior = 0;
+          let valor = 0;
+          bits.forEach((b, i) => {
+            const h = conta(b & m);
+            if (h > maior) maior = h;
+            if (h < 4) return;
+            const f = jogos[i].length - h;
+            valor += comb(h, 4) * comb(f, 2) * pagou.quadra + comb(h, 5) * f * pagou.quina;
+          });
+          if (maior === 6 || valor > custo) pagos++;
           if (maior >= 4) bons++;
           if (maior >= 5) otimos++;
           return;
@@ -142,10 +155,11 @@ const JOGO = (() => {
       anda(0, k, 0);
       quadra += bons * comb(60 - N.length, 6 - k);
       quina += otimos * comb(60 - N.length, 6 - k);
+      lucro += pagos * comb(60 - N.length, 6 - k);
     }
     const senas = new Set();
     for (const g of jogos) for (const s of combinacoes(g, 6)) senas.add(s.join());
-    return { quadra: quadra / TOTAL, quina: quina / TOTAL, sena: senas.size / TOTAL };
+    return { quadra: quadra / TOTAL, quina: quina / TOTAL, lucro: lucro / TOTAL, sena: senas.size / TOTAL };
   }
 
   const preco = (g) => 600 * comb(g.length, 6); // centavos

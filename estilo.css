@@ -172,7 +172,7 @@ body h1.placa{position:relative;display:inline-block;margin:0;padding:.23em .32e
   .cupom{width:88mm;margin:0 auto;padding:7mm 6mm;border:1px dashed #999;text-align:center;break-inside:avoid;background:#fff}
   .cupom h1{font:400 36px/1 'VT323',monospace;color:#000;margin:0 0 4px;text-shadow:none}.cupom h2{font:400 18px/1 'VT323',monospace;margin:7px 0 2px;text-align:left;text-transform:uppercase}
   .cupom p{margin:0 0 3px}.cupom hr{border:0;border-top:1px dashed #000;margin:7px 0}
-  .cupom table{margin:0}.cupom td{border:0;padding:0}.cupom td:last-child{padding:0}.cupom .jj{font-size:14px;line-height:1.15}.cupom .jj td{white-space:nowrap}.cupom .tot{font-size:20px}
+  .cupom table{margin:0}.cupom td{border:0;padding:0}.cupom td:last-child{padding:0}.cupom .jj{font-size:19px;line-height:1.08}.cupom .duas{font-size:14px;line-height:1.15}.cupom .duas td{white-space:nowrap}.cupom .tot{font-size:20px}
   .dd svg{width:8mm;margin:0 1mm}.dd rect{fill:#fff;stroke:#000;stroke-width:2}.dd circle{fill:#000}
   .qr svg{width:26mm;height:26mm;margin:1mm auto;display:block}
 }

@@ -29,11 +29,13 @@ test('as chances batem com as do gerar_jogos.py nos jogos do handoff', () => {
   assert.equal(Math.round(1 / J.chances([...j7, ...j6]).sena), 820719);
   assert.equal(Math.round(1 / J.chances([...j7, ...j6]).quadra), 105);
 });
-test('os jogos que valem: 61 de 6, com as chances conferidas por fora', () => {
+test('os jogos que valem: 8 de 7 e 5 de 6, com as chances conferidas por fora', () => {
   const g = J.gera(N, J.PLANOS[D.plano], D.dados);
-  assert.equal(g.length, 61);
-  const c = J.chances(g);
-  assert.deepEqual([c.quadra, c.quina, c.sena].map((x) => Math.round(1 / x)), [43, 2525, 820719]);
+  assert.deepEqual(g[0], [3, 4, 7, 9, 31, 33, 53]);
+  assert.deepEqual(g[12], [14, 15, 18, 21, 26, 52]);
+  const c = J.chances(g, D.pagou);
+  assert.deepEqual([c.quadra, c.quina, c.lucro, c.sena].map((x) => Math.round(1 / x)), [103, 4730, 129, 820719]);
+  assert.equal(Math.round(1 / J.chances(J.gera(N, J.PLANOS[6], D.dados), D.pagou).lucro), 338);
 });
 test('o jogo de 7 paga como na tabela da Caixa', () => {
   const g = [1, 2, 3, 4, 5, 6, 7];

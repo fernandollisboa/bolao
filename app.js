@@ -106,14 +106,14 @@
       const a = x.filter((v) => saiu.includes(v)).length;
       return `<li class="${a >= 4 ? 'ganhou' : ''}"><i>${++n}</i>${x.map((v) => `<span class="${saiu.includes(v) ? 'saiu' : ''}">${f2(v)}</span>`).join('')}${sorteadas ? `<em>${a}</em>` : ''}</li>`;
     }).join('')}</ol>`).join('');
-    $('todos').hidden = jogos.length <= 10;
+    $('todos').hidden = jogos.length <= 20;
     pintaCurto();
     if ($('abreTipos').open) comparaPlanos();
     if (novos) mostraBolinhas();
     novos = false;
     const c = JOGO.chances(jogos);
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
-    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Chance de quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)})<br>de quina ou mais: ${pct(c.quina)} (${umEm(c.quina)})<br>de sena: ${umEm(c.sena)}`;
+    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)})<br>Quina ou mais: ${pct(c.quina)} (${umEm(c.quina)})<br>Sena: ${umEm(c.sena)}`;
     pintaResultado();
   }
 
@@ -129,7 +129,7 @@
     pintaCurto();
     $('todos').scrollIntoView({ block: 'center' });
   };
-  // a conta dos quatro planos demora um tico: só faz quando alguém abre, e uma vez por rolada
+  // a conta dos três planos demora um tico: só faz quando alguém abre, e uma vez por rolada
   let comparou = null;
   $('abreTipos').ontoggle = () => $('abreTipos').open && comparaPlanos();
   function comparaPlanos() {
@@ -137,10 +137,10 @@
     comparou = dados;
     const numeros = gente.flatMap((p) => p.numeros);
     const celula = (x, casas) => `<td><b>${(x * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%</b><br>${umEm(x)}</td>`;
-    $('tipos').innerHTML = [[6, '61 de 6'], [7, '8 de 7 +<br>5 de 6'], ['so7', '8 de 7'], ['so8', '2 de 8']].map(([p, nome]) => {
+    $('tipos').innerHTML = [[7, '8 de 7 +<br>5 de 6'], [6, '61 de 6'], ['so8', '2 de 8']].map(([p, nome]) => {
       const g = JOGO.gera(numeros, JOGO.PLANOS[p], dados);
-      const c = JOGO.chances(g);
-      return `<tr class="${p === D.plano ? 'nosso' : ''}"><td>${nome}<br><small>${reais(g.reduce((s, x) => s + JOGO.preco(x), 0)).replace(',00', '')}</small></td>${celula(c.quadra, 2)}${celula(c.quina, 3)}${celula(c.sena, 5)}</tr>`;
+      const c = JOGO.chances(g, D.pagou);
+      return `<tr class="${p === D.plano ? 'nosso' : ''}"><td>${nome}<br><small>${reais(g.reduce((s, x) => s + JOGO.preco(x), 0)).replace(',00', '')}</small></td>${celula(c.quadra, 2)}${celula(c.lucro, 2)}${celula(c.sena, 5)}</tr>`;
     }).join('');
   }
 
@@ -333,14 +333,14 @@
   // ---------- levar embora ----------
   $('copia').onclick = () => copia(texto(), 'jogos copiados');
   $('link').onclick = () => copia(linkDaqui(), 'link copiado');
-  // no recibo os jogos vão dois por linha
-  const emDupla = (g) => g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)]));
+  // no recibo, lista comprida vai com dois jogos por linha
+  const emDupla = (g) => (jogos.length > 20 ? g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)])) : g.map((x) => [x]));
   function recibo() {
     let n = 0;
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
     return `<article class="cupom"><h1>BOLÃO DA VIRADA</h1><p>concurso ${D.concurso} · sorteio ${quando(D.sorteio)}</p><p>${D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***'}</p><hr>
 <table>${gente.map((p) => `<tr><td>${limpa(p.nome)}</td><td>${p.numeros.map(f2).join(' ')}</td></tr>`).join('')}</table><hr>
-${grupos().map((g) => `<h2>${nomeGrupo(g)}</h2><table class="jj">${emDupla(g).map((par) => `<tr>${par.map((x) => `<td>${f2(++n)}: ${x.map(f2).join(' ')}</td>`).join('')}</tr>`).join('')}</table>`).join('')}<hr>
+${grupos().map((g) => `<h2>${nomeGrupo(g)}</h2><table class="jj${jogos.length > 20 ? ' duas' : ''}">${emDupla(g).map((par) => `<tr>${par.map((x) => (par.length > 1 || jogos.length > 20 ? `<td>${f2(++n)}: ${x.map(f2).join(' ')}</td>` : `<td>${f2(++n)}</td><td>${x.map(f2).join(' ')}</td>`)).join('')}</tr>`).join('')}</table>`).join('')}<hr>
 <table><tr><td>${D.participantes.length} × ${reais(D.cota)}</td><td>${reais(D.cota * D.participantes.length)}</td></tr><tr><td>jogos</td><td>${reais(total)}</td></tr><tr class="tot"><td>SOBRA</td><td>${reais(D.cota * D.participantes.length - total)}</td></tr></table><hr>
 ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<div class="qr">${qrSvg(linkDaqui(), 'link do bolão')}</div>
 <p>lista de jogos do grupo, não é recibo da Caixa.<br>pra receber, vale a aposta registrada na Caixa.<br>prêmio dividido igual por ${D.participantes.length}</p><p>boa sorte, lisas!</p></article>`;
@@ -357,7 +357,7 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
       { corte: true },
       ...gente.map((p) => ({ par: [p.nome, p.numeros.map(f2).join(' ')] })),
       { corte: true },
-      ...grupos().flatMap((g) => [{ sub: nomeGrupo(g) }, ...emDupla(g).map((par) => ({ duas: par.map((x) => `${f2(++n)}: ${x.map(f2).join(' ')}`) }))]),
+      ...grupos().flatMap((g) => [{ sub: nomeGrupo(g) }, ...emDupla(g).map((par) => (jogos.length > 20 ? { duas: par.map((x) => `${f2(++n)}: ${x.map(f2).join(' ')}`) } : { par: [f2(++n), par[0].map(f2).join(' ')], grande: true }))]),
       { corte: true },
       { par: [`${D.participantes.length} × ${reais(D.cota)}`, reais(junto)] },
       { par: ['jogos', reais(total)] },
@@ -410,7 +410,7 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
     guarda(chaveMarca(), passo);
     const fim = passo >= jogos.length;
     const g = jogos[passo] || [];
-    $('mTitulo').textContent = fim ? 'todos marcados!' : `jogo ${passo + 1} de ${jogos.length}`;
+    $('mTitulo').textContent = fim ? 'todos marcados!' : `jogo ${passo + 1} de ${jogos.length}: ${g.length} números`;
     $('mNumeros').textContent = fim ? 'Confira o carrinho com a lista antes de pagar, e tire print das apostas.' : g.map(f2).join('  ');
     $('mVolante').hidden = fim;
     $('mVolante').innerHTML = volante(g);
