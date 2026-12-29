@@ -1,3 +1,5 @@
+@font-face{font-family:'Zilla Slab';font-weight:400;src:url(fonts/zilla-slab-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Zilla Slab';font-weight:700;src:url(fonts/zilla-slab-700.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'VT323';src:url(fonts/vt323.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Limelight';src:url(fonts/limelight.woff2) format('woff2');font-display:block}
 *{box-sizing:border-box;min-width:0}
@@ -93,7 +95,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   --ink:light-dark(#10241b,#eaf5ef);--ink2:light-dark(#3d5a4c,#a9c9b8);--linha:light-dark(#b9d5c6,#2f5a47);--papel:light-dark(#fff,#0c1a14);--campo:light-dark(#fff,#12271e);--botao:#ffd23f;--sobre:#10241b;--borda:0;--sombra:none;--foco:light-dark(#0b7a4b,#ffd23f);
   --erro:light-dark(#b3261e,#ff9d94);--certo:light-dark(#0b7a4b,#6fdca8);--dado:#fff;--ponto:#10241b;--bola:light-dark(#0b7a4b,#0f5e3d);--sobreBola:#fff;--saiu:#ffd23f;--sobreSaiu:#10241b;--ganhou:light-dark(#e4f3eb,#173127);
   --vol:#fff;--volTinta:#4d6358;--volLinha:#b9d5c6;--marca:#0b7a4b;--sobreMarca:#fff;--fundo:var(--papel)}
-[data-cara=virada]{color-scheme:dark;--fonte:17px/1.5 system-ui,sans-serif;--peso:800;--h1:clamp(42px,10vw,76px);--h2:28px;--raio:12px;
+[data-cara=virada]{color-scheme:dark;--fonte:18px/1.45 'Zilla Slab',Rockwell,Georgia,serif;--peso:700;--h1:clamp(42px,10vw,76px);--h2:31px;--raio:12px;
   --ink:#fff3dc;--ink2:#d9b9d6;--linha:#6b3f7c;--papel:#2a1040;--campo:#3a1a55;--botao:#ffc94d;--sobre:#2a1040;--borda:0;--sombra:none;--foco:#ff8ad8;
   --erro:#ffa3b8;--certo:#9df0b8;--dado:#fff3dc;--ponto:#7a1560;--bola:#7a2a78;--sobreBola:#fff;--saiu:#ffc94d;--sobreSaiu:#2a1040;--ganhou:#4a2166;
   --vol:#3a1a55;--volTinta:#d9b9d6;--volLinha:#6b3f7c;--marca:#ffc94d;--sobreMarca:#2a1040;--fundo:#2a1040}
