@@ -163,8 +163,24 @@
     e.classList.add(c);
   };
   const ficha = document.querySelector('.diva');
-  quandoVir([ficha], () => ficha.classList.add('rolou'));
-  ficha.onclick = () => denovo(ficha, 'rolou');
+  // a fichinha vem rolando da beirada esquerda da tela até o lugar dela
+  function rolaFicha() {
+    ficha.classList.remove('escondida');
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; // pode ter mudado com a página aberta
+    ficha.getAnimations().forEach((a) => a.cancel());
+    const r = ficha.getBoundingClientRect(), longe = r.right + 10;
+    const giro = (longe / (Math.PI * r.width)) * 360; // o quanto uma roda desse tamanho gira nessa distância
+    const em = (x) => `translateX(${x}px) rotate(${(x / longe) * giro}deg)`;
+    ficha.animate([
+      { transform: em(-longe), easing: 'cubic-bezier(.25,.6,.4,1)' },
+      { transform: em(9), offset: 0.8, easing: 'ease-in-out' },
+      { transform: em(-3), offset: 0.92, easing: 'ease-in-out' },
+      { transform: em(0) },
+    ], { duration: 1100 + longe });
+  }
+  if (!parado) ficha.classList.add('escondida');
+  quandoVir([ficha], rolaFicha);
+  ficha.onclick = rolaFicha;
   $('placa').onclick = () => denovo($('placa'), 'cutucada');
 
   // ---------- resultado ----------
