@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315703a'/><g fill='white'><circle cx='10' cy='10' r='3'/><circle cx='22' cy='10' r='3'/><circle cx='16' cy='16' r='3'/><circle cx='10' cy='22' r='3'/><circle cx='22' cy='22' r='3'/></g></svg>">
 <link rel="preload" href="fonts/limelight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/zilla-slab-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=19">
+<link rel="stylesheet" href="estilo.css?v=20">
 </head>
 <body data-cara="virada">
 <main class="papel">
@@ -51,7 +51,6 @@
 
   <section id="secJogos" hidden>
     <h2>os jogos <span id="carimbo" class="carimbo"></span></h2>
-    <div id="valendo" class="fixos" hidden></div>
     <div id="jogos" class="curto"></div>
     <button id="todos" class="todos" hidden></button>
     <p id="conta"></p>
@@ -98,6 +97,14 @@
     </details>
   </section>
 
+  <section id="secSorte" hidden>
+    <details><summary><h2>curiosidade: o sorteio dos jogos</h2></summary>
+    <p>A gente tirou sete cartas. O resto de cada uma dividida por 6 virou um dado (resto 0 vale 6):</p>
+    <div id="valendo" class="fixos"></div>
+    <p>Os dados embaralharam os nossos números. As mesmas cartas dão sempre os mesmos jogos.</p>
+    </details>
+  </section>
+
   <section id="secAposta">
     <details><summary><h2>na hora de apostar</h2></summary>
     <ol class="passos">
@@ -135,8 +142,8 @@
 
 <script src="qr.js?v=1"></script>
 <script src="pdf.js?v=2"></script>
-<script src="dados.js?v=8"></script>
+<script src="dados.js?v=9"></script>
 <script src="jogo.js?v=5"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

@@ -21,7 +21,8 @@ const DADOS = {
     { nome: 'Aglae', numeros: [10, 33] },
   ],
   // os dadinhos que valem, em texto: '4162535'. null = ainda não rolaram
-  // as cartas que saíram, na ordem: 21 16 56 47 6 61 23. dado = resto da divisão por 6 (resto 0 vale 6)
+  // as cartas que saíram, na ordem. dado = resto da divisão por 6 (resto 0 vale 6)
+  cartas: [21, 16, 56, 47, 6, 61, 23],
   dados: '3425615',
   // depois de apostar: cole aqui os jogos (o site não sorteia mais nada) e ponha registrado: true
   jogos: null,

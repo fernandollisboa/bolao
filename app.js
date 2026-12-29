@@ -76,8 +76,8 @@
 
   function pintaDados() {
     $('secDados').hidden = fechado;
-    $('valendo').hidden = !fechado || !dados;
-    $('valendo').innerHTML = [...dados].map((d) => dado(+d)).join('') + `<span class="so-leitor">dados: ${[...dados].join(', ')}</span>`;
+    $('secSorte').hidden = !D.cartas || dados !== D.dados;
+    $('valendo').innerHTML = (D.cartas || []).map((c, i) => `<span><b>${c}</b>${dado(+dados[i])}<span class="so-leitor">vira ${dados[i]}</span></span>`).join('');
     $('mesa').innerHTML = Array.from({ length: Math.max(MIN, dados.length) }, (_, i) =>
       `<i class="${dados[i] ? '' : 'vazio'}">${dado(+dados[i])}</i>`).join('') + `<span class="so-leitor">${dados.length} dados: ${[...dados].join(', ')}</span>`;
     $('apaga').disabled = !dados;

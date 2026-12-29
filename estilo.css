@@ -28,7 +28,7 @@ input[aria-invalid=true]{border-color:var(--erro)}
 #faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px}
 #faces button{padding:4px;background:transparent;border:0;box-shadow:none}
 
-.fixos{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.fixos svg{width:34px}
+.fixos{display:flex;gap:6px;margin:4px 0 14px;text-align:center}.fixos>span{flex:0 1 44px}.fixos b,.fixos svg{display:block;width:100%}.fixos b{margin-bottom:4px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 summary:has(h2){text-decoration:none;list-style:none;justify-content:space-between}summary::-webkit-details-marker{display:none}summary h2{margin:0}
 summary:has(h2)::after{content:'+';font-size:var(--h2);line-height:1}[open]>summary:has(h2)::after{content:'−'}[open]>summary{margin-bottom:10px}

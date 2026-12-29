@@ -37,6 +37,9 @@ test('os jogos que valem: 8 de 7 e 5 de 6, com as chances conferidas por fora', 
   assert.deepEqual([c.quadra, c.quina, c.lucro, c.sena].map((x) => Math.round(1 / x)), [103, 4730, 129, 820719]);
   assert.equal(Math.round(1 / J.chances(J.gera(N, J.PLANOS[6], D.dados), D.pagou).lucro), 338);
 });
+test('os dados que valem saem das cartas', () => {
+  assert.equal(D.cartas.map((c) => c % 6 || 6).join(''), D.dados);
+});
 test('o jogo de 7 paga como na tabela da Caixa', () => {
   const g = [1, 2, 3, 4, 5, 6, 7];
   const p = (s) => { const { sena, quina, quadra } = J.premios(g, s); return [sena, quina, quadra]; };
