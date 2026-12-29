@@ -173,6 +173,16 @@
     if (!antes && !sorteadas) $('abreConfere').open = true; // já sorteou e a busca não achou: mostra onde digitar
     if (!antes) $('confereTexto').textContent = sorteadas ? 'Resultado do concurso já marcado nos jogos. Confira também no site da Caixa.' : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
   }
+  // máscara: de dois em dois, com espaço no meio (o teclado de número do celular nem tem espaço).
+  // quem digita ou cola "4 8 15" ganha o zero: 04 08 15. o cursor fica depois do mesmo algarismo
+  $('dezenas').oninput = (e) => {
+    const c = e.target;
+    const junta = (t) => (String(e.inputType).startsWith('delete') ? t : t.replace(/(^|\D)(\d)(?=\D)/g, (_, x, n) => `${x}0${n}`)).replace(/\D/g, '').slice(0, 12);
+    const noFim = c.selectionStart === c.value.length;
+    const antes = junta(c.value.slice(0, c.selectionStart)).length;
+    c.value = junta(c.value).replace(/(..)(?=.)/g, '$1 ');
+    if (!noFim) c.setSelectionRange(...Array(2).fill(antes + Math.max(0, Math.ceil(antes / 2) - 1)));
+  };
   $('confere').onsubmit = (e) => {
     e.preventDefault();
     const n = seis($('dezenas').value.match(/\d+/g));
