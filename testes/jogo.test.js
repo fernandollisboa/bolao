@@ -23,7 +23,8 @@ test('todo número do grupo entra em pelo menos um jogo, sem jogo repetido, e o 
     }
 });
 test('quem deu um número só completa com o que disse ou com o dos dados, fora dos já usados', () => {
-  const b = (d, e) => J.completa(D.participantes, d, e).find((p) => p.nome === 'Bebel');
+  const grupo = D.participantes.map((p) => (p.nome === 'Bebel' ? { ...p, numeros: [18] } : p));
+  const b = (d, e) => J.completa(grupo, d, e).find((p) => p.nome === 'Bebel');
   assert.deepEqual(b('416253', 44).numeros, [18, 44]);
   assert.deepEqual(b('').numeros, [18]);
   const n = b('416253').numeros[1];

@@ -4,13 +4,13 @@ const DADOS = {
   fecha: '2026-12-31T22:00:00-03:00',
   sorteio: '2027-01-01T11:00:00-03:00',
   cota: 3360, // centavos por pessoa
-  cara: 'recibo', // recibo, volante ou virada
-  escolhendoCara: true, // false tira o "cara:" do pé da página
+  cara: 'virada', // recibo, volante ou virada
+  escolhendoCara: false, // true põe de volta o "cara:" do pé da página
   participantes: [
     { nome: 'Nandoe', numeros: [21, 9] },
     { nome: 'Brudende', numeros: [14, 3] },
     { nome: 'Viana', numeros: [31, 52] },
-    { nome: 'Bebel', numeros: [18] }, // falta um: ou ela diz, ou os dados escolhem
+    { nome: 'Bebel', numeros: [18, 26] },
     { nome: 'Bruna Q', numeros: [37, 24] },
     { nome: 'Ana', numeros: [53, 15] },
     { nome: 'Thais', numeros: [4, 47] },
