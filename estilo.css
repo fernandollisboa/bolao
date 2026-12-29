@@ -108,9 +108,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 :is([data-cara=volante],[data-cara=virada]) #jogos li span{font-weight:700}
 :is([data-cara=volante],[data-cara=virada]) .dupla{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:28px}
 [data-cara=volante] header{background:light-dark(#0b7a4b,#0f5e3d);color:#fff}[data-cara=volante] h1{margin-bottom:8px}
-[data-cara=virada] header{aspect-ratio:3/4;max-height:92vh;width:100%;display:flex;align-items:flex-start;background:linear-gradient(transparent 80%,#2a1040),url(og/foto.webp) center/cover}
+[data-cara=virada] header{aspect-ratio:3/4;max-height:92vh;width:100%;display:flex;align-items:flex-start;background:linear-gradient(transparent 80%,#2a1040),url(og/grana.webp) center/cover}
 [data-cara=virada] header>*{width:100%;text-align:center;text-shadow:0 2px 14px #2a1040,0 0 3px #2a1040}[data-cara=virada] h1{color:#ffd977;margin-bottom:8px}
-@media(min-width:700px){[data-cara=virada] header{background:linear-gradient(transparent 94%,#2a1040),url(og/foto.webp) center 31%/cover}}
+@media(min-width:700px){[data-cara=virada] header{background:linear-gradient(transparent 94%,#2a1040),url(og/grana.webp) center 31%/cover}}
 
 /* ---- o letreiro: duas tintas chapadas, moldura pintada e as lâmpadas parafusadas nela ---- */
 body h1.placa{position:relative;display:inline-block;margin:0;padding:.23em .32em;border:14px solid #f0b429;outline:2px solid #3b1a10;background:#b3161f;box-shadow:inset 0 0 0 2px #3b1a10,5px 6px 0 #3b1a10;color:#fff1cf;font:400 min(47px,12vw)/1 Limelight,Georgia,serif;letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap;transform:rotate(-1.2deg)}
