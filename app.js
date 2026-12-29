@@ -87,7 +87,9 @@
     jogos = D.jogos || (pronto ? JOGO.gera(numeros, JOGO.PLANOS[7], dados) : []);
     pintaDados();
     for (const s of ['secJogos', 'secTipos']) $(s).hidden = !pronto;
-    $('secAposta').hidden = !pronto || D.registrado;
+    $('secAposta').hidden = D.registrado;
+    $('semJogo').hidden = pronto;
+    $('comJogo').hidden = !pronto;
 
     const saiu = sorteadas || [];
     $('volante').innerHTML = volante(numeros, saiu);
