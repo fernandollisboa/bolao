@@ -1,8 +1,8 @@
 // a conta do bolão, sem tela: sorteio pelos dadinhos, chances e prêmios.
 // só usa inteiro, então os mesmos dados dão os mesmos jogos em qualquer aparelho
 const JOGO = (() => {
-  // o tamanho de cada jogo. 6, 7 e 8 gastam os mesmos R$ 366; os "so" não têm jogo de 6 pra completar e ficam em R$ 336
-  const PLANOS = { 6: Array(61).fill(6), 7: [...Array(8).fill(7), ...Array(5).fill(6)], 8: [8, 8, ...Array(5).fill(6)], so7: Array(8).fill(7), so8: [8, 8] };
+  // o tamanho de cada jogo. os três planos gastam os mesmos R$ 366
+  const PLANOS = { 6: Array(61).fill(6), 7: [...Array(8).fill(7), ...Array(5).fill(6)], 8: [8, 8, ...Array(5).fill(6)] };
 
   const comb = (n, k) => {
     if (k < 0 || k > n) return 0;

@@ -26,6 +26,8 @@
   if (!fechado && new RegExp(`^[1-6]{${MIN},${MAX}}$`).test(q.get('dados') || '')) dados = q.get('dados');
   let novos = true; // jogos recém-embaralhados: as bolinhas pulam quando a linha aparece na tela
   let gente = [], jogos = [], sorteadas = null, premiacao = null;
+  let oficial = null; // as dezenas da Caixa (ou do dados.js); o que alguém digita fica só em sorteadas e nunca passa por resultado
+  let testeDeAntes = false;
 
   const linkDaqui = () => {
     return fechado ? SITE : `${SITE}?dados=${dados}`;
@@ -137,7 +139,7 @@
     comparou = dados;
     const numeros = gente.flatMap((p) => p.numeros);
     const celula = (x, casas) => `<td><b>${(x * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%</b><br>${umEm(x)}</td>`;
-    $('tipos').innerHTML = [[7, '8 de 7 +<br>5 de 6'], [6, '61 de 6'], ['so8', '2 de 8']].map(([p, nome]) => {
+    $('tipos').innerHTML = [[7, '8 de 7 +<br>5 de 6'], [6, '61 de 6'], [8, '2 de 8 +<br>5 de 6']].map(([p, nome]) => {
       const g = JOGO.gera(numeros, JOGO.PLANOS[p], dados);
       const c = JOGO.chances(g, D.pagou);
       return `<tr class="${p === D.plano ? 'nosso' : ''}"><td>${nome}<br><small>${reais(g.reduce((s, x) => s + JOGO.preco(x), 0)).replace(',00', '')}</small></td>${celula(c.quadra, 2)}${celula(c.lucro, 2)}${celula(c.sena, 5)}</tr>`;
@@ -213,7 +215,8 @@
   function pintaResultado() {
     $('secResultado').hidden = !sorteadas || !jogos.length;
     if (!sorteadas || !jogos.length) return;
-    $('tituloResultado').textContent = Date.now() < Date.parse(D.sorteio) ? 'só um teste' : 'saiu o resultado';
+    const ehOficial = String(sorteadas) === String(oficial);
+    $('tituloResultado').textContent = ehOficial ? 'saiu o resultado' : Date.now() < Date.parse(D.sorteio) ? 'só um teste' : 'com os números que você digitou';
     $('bolas').innerHTML = sorteadas.map((n) => `<span>${f2(n)}</span>`).join('');
     const s = { sena: 0, quina: 0, quadra: 0 };
     for (const g of jogos) {
@@ -224,14 +227,14 @@
     const ganhos = ['sena', 'quina', 'quadra'].filter((k) => s[k]);
     const maior = Math.max(...jogos.map((g) => JOGO.premios(g, sorteadas).acertos));
     $('premio').textContent = ganhos.length ? `deu ${ganhos.map(nome).join(' + ')}!` : `não foi dessa vez: o melhor jogo fez ${maior}`;
-    let t = ganhos.length ? 'Confira na Caixa antes de comemorar.' : 'Continuamos lisas.';
-    if (ganhos.length && premiacao) {
+    let t = ganhos.length ? `Confira na Caixa antes de comemorar.${ehOficial ? ' O prêmio vale por 90 dias.' : ''}` : 'Continuamos lisas.';
+    if (ganhos.length && premiacao && ehOficial) {
       const v = s.sena * premiacao[1] + s.quina * premiacao[2] + s.quadra * premiacao[3];
       if (v) t = `Dá uns ${reais(Math.round(v * 100))}, ou ${reais(Math.round((v * 100) / D.participantes.length))} pra cada. ${t}`;
     }
     $('rateio').textContent = t;
-    if (ganhos.length && festejada !== sorteadas) festa();
-    festejada = sorteadas;
+    if (ganhos.length && festejada !== String(sorteadas)) festa();
+    festejada = String(sorteadas);
   }
   const seis = (v) => {
     const n = (v || []).map(Number);
@@ -250,23 +253,36 @@
         const [num, dez, pr] = le(await r.json());
         const n = seis(dez);
         if (num !== D.concurso || !n) continue;
-        premiacao = Object.fromEntries((pr || []).map((p) => [p.faixa, Number(p.valorPremio) || 0]));
-        return n;
+        return [n, Object.fromEntries((pr || []).map((p) => [p.faixa, Number(p.valorPremio) || 0]))];
       } catch { /* tenta a próxima */ }
     return null;
   }
   async function confereSozinho() {
     const antes = Date.now() < Date.parse(D.sorteio);
     $('confereTexto').textContent = `${quando(D.sorteio).replace(' às', ', às')}. ${antes ? 'Os acertos aparecem aqui sozinhos.' : 'Buscando o resultado…'}`;
-    if (D.resultado) sorteadas = seis(D.resultado);
-    else if (!antes) {
-      const n = await busca();
-      if (n) sorteadas = n;
-      else setTimeout(confereSozinho, 60000);
-    } else setTimeout(confereSozinho, Math.min(Date.parse(D.sorteio) - Date.now() + 1000, 3600000));
-    if (sorteadas) pintaTudo();
-    if (!antes && !sorteadas) $('abreConfere').open = true; // já sorteou e a busca não achou: mostra onde digitar
-    if (!antes) $('confereTexto').textContent = sorteadas ? 'Resultado do concurso já marcado nos jogos. Confira também no site da Caixa.' : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
+    if (antes) return void setTimeout(confereSozinho, Math.min(Date.parse(D.sorteio) - Date.now() + 1000, 3600000));
+    // passou da hora: o teste que alguém fez antes some, pra não parecer resultado
+    if (testeDeAntes) {
+      sorteadas = null;
+      testeDeAntes = false;
+      pintaTudo();
+    }
+    const mostra = (n) => {
+      oficial = sorteadas = n;
+      pintaTudo();
+    };
+    if (!oficial && seis(D.resultado)) mostra(seis(D.resultado));
+    const veio = await busca();
+    if (veio) {
+      const [n, valores] = veio;
+      if (!seis(D.resultado) || String(n) === String(oficial)) premiacao = valores;
+      if (!oficial) mostra(n);
+      else pintaTudo();
+    }
+    // as dezenas às vezes saem antes dos valores: continua buscando até a quadra ter preço
+    if (!oficial || !premiacao?.[3]) setTimeout(confereSozinho, 60000);
+    if (!oficial) $('abreConfere').open = true; // já sorteou e a busca não achou: mostra onde digitar
+    $('confereTexto').textContent = oficial ? `O resultado foi ${oficial.map(f2).join(' ')}. Confira também no site da Caixa.` : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
   }
   // máscara: de dois em dois, com espaço no meio (o teclado de número do celular nem tem espaço).
   // quem digita ou cola "4 8 15" ganha o zero: 04 08 15. o cursor fica depois do mesmo algarismo
@@ -284,7 +300,7 @@
     $('confereErro').textContent = !n ? 'São 6 números diferentes, de 1 a 60.' : !jogos.length ? 'Role os dados primeiro: ainda não tem jogo.' : '';
     if (!n || !jogos.length) return;
     sorteadas = n;
-    premiacao = null;
+    testeDeAntes = Date.now() < Date.parse(D.sorteio);
     pintaTudo();
     $('secResultado').scrollIntoView({ behavior: 'smooth' });
   };
