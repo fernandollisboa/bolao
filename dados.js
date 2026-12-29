@@ -1,7 +1,6 @@
 // tudo que muda no bolão mora aqui. números, cota e, depois da aposta, os jogos dos recibos
 const DADOS = {
   concurso: 3100,
-  fecha: '2026-12-31T22:00:00-03:00',
   sorteio: '2027-01-01T11:00:00-03:00',
   cota: 3360, // centavos por pessoa
   cara: 'virada', // recibo, volante ou virada

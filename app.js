@@ -272,8 +272,6 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
   };
   veste(D.escolhendoCara && ['recibo', 'volante', 'virada'].includes(q.get('cara')) ? q.get('cara') : D.cara);
 
-  $('concurso').textContent = D.concurso;
-  $('prazo').textContent = Date.now() < Date.parse(D.fecha) && !D.registrado ? `apostas até ${quando(D.fecha)}` : `sorteio ${quando(D.sorteio)}`;
   pintaTudo();
   confereSozinho();
 }
