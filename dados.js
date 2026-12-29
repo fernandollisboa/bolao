@@ -18,7 +18,7 @@ const DADOS = {
     { nome: 'GiFiel', numeros: [3, 19] },
     { nome: 'Aglae', numeros: [10, 33] },
   ],
-  // os dadinhos que valem, em texto: '416253'. null = ainda não rolaram
+  // os dadinhos que valem, em texto: '4162535'. null = ainda não rolaram
   dados: null,
   // depois de apostar: cole aqui os jogos (o site não sorteia mais nada) e ponha registrado: true
   jogos: null,

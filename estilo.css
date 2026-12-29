@@ -22,7 +22,7 @@ input[aria-invalid=true]{border-color:var(--erro)}
 
 /* dados */
 #mesa{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-#mesa i{flex:0 1 46px;width:calc((100% - 40px)/6);max-width:46px;flex-basis:calc((100% - 40px)/6)}#mesa svg,#faces svg{display:block;width:100%}
+#mesa i{flex:0 1 calc((100% - 48px)/7);max-width:46px}#mesa svg,#faces svg{display:block;width:100%}
 :is(#mesa,#faces,.fixos) rect{fill:var(--dado);stroke:var(--ink);stroke-width:2}:is(#mesa,#faces,.fixos) circle{fill:var(--ponto)}
 #mesa .vazio rect{fill:none;stroke-dasharray:4 4;opacity:.5}
 #faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px}
@@ -33,6 +33,9 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-deco
 summary:has(h2){text-decoration:none;list-style:none;justify-content:space-between}summary::-webkit-details-marker{display:none}summary h2{margin:0}
 summary:has(h2)::after{content:'+';font-size:var(--h2);line-height:1}[open]>summary:has(h2)::after{content:'−'}[open]>summary{margin-bottom:10px}
 summary:focus-visible{outline:3px solid var(--foco)}
+
+#mesa .gira{animation:gira .32s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
 
 /* jogos */
 #jogos ol,.passos{margin:0;padding:0;list-style:none}

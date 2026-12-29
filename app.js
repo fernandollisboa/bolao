@@ -15,7 +15,7 @@
     } catch { /* sem localStorage a página funciona igual, só não lembra */ }
     return null;
   };
-  const MIN = 6, MAX = D.participantes.length;
+  const MIN = 7, MAX = D.participantes.length;
   const local = /^bolao\.tolisa\.com\.br$|\.github\.io$/.test(location.hostname);
   const SITE = local ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://bolao.tolisa.com.br/';
 
@@ -202,7 +202,27 @@
       const b = crypto.getRandomValues(new Uint8Array(1))[0];
       if (b < 252) d += 1 + (b % 6);
     }
-    muda(d);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return muda(d);
+    // giram mostrando face à toa e param um de cada vez; o que vale já foi sorteado ali em cima
+    const botoes = document.querySelectorAll('#secDados button');
+    botoes.forEach((b) => (b.disabled = true));
+    muda('');
+    botoes.forEach((b) => (b.disabled = true));
+    const pecas = [...document.querySelectorAll('#mesa i')];
+    pecas.forEach((p) => (p.className = 'gira'));
+    let volta = 0;
+    const t = setInterval(() => {
+      volta++;
+      pecas.forEach((p, i) => {
+        const parou = volta >= 6 + i * 2;
+        p.innerHTML = dado(parou ? +d[i] : 1 + Math.floor(Math.random() * 6));
+        if (parou) p.className = '';
+      });
+      if (volta < 6 + (pecas.length - 1) * 2) return;
+      clearInterval(t);
+      botoes.forEach((b) => (b.disabled = false));
+      muda(d);
+    }, 80);
   };
   // ---------- levar embora ----------
   $('copia').onclick = () => copia(texto(), 'jogos copiados');

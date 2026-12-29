@@ -9,7 +9,7 @@ A página do bolão da Mega da Virada 2026 (concurso 3100), em https://bolao.tol
 ## o caminho
 
 1. Role os dados na página e mande o link. Ele já leva os dados: todo mundo vê os mesmos jogos.
-2. Decidiu? Ponha os dados em `dados: '416253'` no `dados.js`. O carimbo vira "valendo", os dadinhos somem e link de rascunho para de mudar os jogos.
+2. Decidiu? Ponha os dados em `dados: '4162535'` no `dados.js`. O carimbo vira "valendo", os dadinhos somem e link de rascunho para de mudar os jogos.
 3. Quem vai na lotérica toca em "na hora de apostar": ali ficam as instruções, os jogos um por um e a folha pra imprimir.
 4. **Depois de apostar**, cole os jogos dos recibos em `jogos` e ponha `registrado: true`. O site não sorteia mais nada.
 5. No dia 01/01, às 11h, ele busca o resultado sozinho. Se a busca falhar, preencha `resultado`.
