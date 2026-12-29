@@ -168,6 +168,7 @@
       else setTimeout(confereSozinho, 60000);
     } else setTimeout(confereSozinho, Math.min(Date.parse(D.sorteio) - Date.now() + 1000, 3600000));
     if (sorteadas) pintaTudo();
+    if (!antes && !sorteadas) $('abreConfere').open = true; // já sorteou e a busca não achou: mostra onde digitar
     if (!antes) $('confereTexto').textContent = sorteadas ? 'Resultado do concurso já marcado nos jogos. Confira também no site da Caixa.' : 'O resultado ainda não apareceu. A página tenta de novo a cada minuto, ou digite você:';
   }
   $('confere').onsubmit = (e) => {

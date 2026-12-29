@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315703a'/><g fill='white'><circle cx='10' cy='10' r='3'/><circle cx='22' cy='10' r='3'/><circle cx='16' cy='16' r='3'/><circle cx='10' cy='22' r='3'/><circle cx='22' cy='22' r='3'/></g></svg>">
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body data-cara="virada">
 <main class="papel">
@@ -64,7 +64,7 @@
   </section>
 
   <section id="secConfere">
-    <h2>conferir o sorteio</h2>
+    <details id="abreConfere"><summary><h2>conferir o sorteio</h2></summary>
     <p id="confereTexto"></p>
     <form id="confere">
       <label for="dezenas">as 6 dezenas</label>
@@ -72,6 +72,7 @@
       <button>conferir</button>
     </form>
     <p id="confereErro" role="alert"></p>
+    </details>
   </section>
 
   <section id="secTipos" hidden>
@@ -112,7 +113,7 @@
   <footer>
     <p><b>Esta página é só a nossa lista de jogos.</b> O que vale pra receber é o recibo original da Caixa. Não é site da Caixa.</p>
     <p id="caras" hidden>cara: <button data-c="recibo">recibo</button> <button data-c="volante">volante</button> <button data-c="virada">virada</button></p>
-    <p>feito com carinho pelo <a href="https://tolisa.com.br/">tô lisa</a> <img class="diva" src="diva.webp" alt="" width="28" height="28"> na Bahia, com muito dendê e pouco dinheiro</p>
+    <p>feito com carinho pelo <a href="https://tolisa.com.br/">tô lisa</a> <img class="diva" src="fichinha.webp" alt="" width="34" height="34"> na Bahia, com muito dendê e pouco dinheiro</p>
   </footer>
 </main>
 
@@ -129,6 +130,6 @@
 <script src="qr.js?v=1"></script>
 <script src="dados.js?v=4"></script>
 <script src="jogo.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
