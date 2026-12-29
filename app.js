@@ -166,7 +166,7 @@
   // a fichinha vem rolando da beirada esquerda da tela até o lugar dela
   function rolaFicha() {
     ficha.classList.remove('escondida');
-    if (parado) return;
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; // pode ter mudado com a página aberta
     ficha.getAnimations().forEach((a) => a.cancel());
     const r = ficha.getBoundingClientRect(), longe = r.right + 10;
     const giro = (longe / (Math.PI * r.width)) * 360; // o quanto uma roda desse tamanho gira nessa distância
