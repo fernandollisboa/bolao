@@ -309,7 +309,57 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
     window.print();
     document.title = t;
   };
-  $('imprime').onclick = () => imprime(recibo());
+  // o mesmo recibo, em blocos pro pdf.js (mudou um, mude o outro)
+  function blocosRecibo() {
+    let n = 0;
+    const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
+    const junto = D.cota * D.participantes.length;
+    return [
+      { titulo: 'BOLÃO DA VIRADA' },
+      { centro: `concurso ${D.concurso} · sorteio ${quando(D.sorteio)}` },
+      { centro: D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***' },
+      { corte: true },
+      ...gente.map((p) => ({ par: [p.nome, p.numeros.map(f2).join(' ')] })),
+      { corte: true },
+      ...grupos().flatMap((g) => [{ sub: `${nomeGrupo(g)}: ${g.length} jogos de ${g[0].length}` }, ...g.map((x) => ({ par: [f2(++n), x.map(f2).join(' ')], grande: true }))]),
+      { corte: true },
+      { par: [`${D.participantes.length} × ${reais(D.cota)}`, reais(junto)] },
+      { par: ['jogos', reais(total)] },
+      { par: ['SOBRA', reais(junto - total)], grande: true },
+      { corte: true },
+      ...(dados ? [{ dados }] : []),
+      { qr: linkDaqui() },
+      { centro: 'lista de jogos do grupo, não é recibo da Caixa.', menor: true },
+      { centro: 'pra receber, vale o recibo da lotérica', menor: true },
+      { centro: 'boa sorte, lisas!' },
+    ];
+  }
+  // no celular abre o compartilhar com o PDF já anexado; no computador (ou se não der) baixa o arquivo
+  $('pdf').onclick = async () => {
+    const b = $('pdf');
+    b.disabled = true;
+    try {
+      const f = new File([await reciboPdf(blocosRecibo())], `bolao-da-virada-${D.concurso}.pdf`, { type: 'application/pdf' });
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+        try {
+          return await navigator.share({ files: [f] });
+        } catch (e) {
+          if (e.name === 'AbortError') return; // desistiu, tudo bem
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f);
+      a.download = f.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      avisa('PDF baixado');
+    } catch {
+      avisa('não deu pra fazer o PDF');
+    } finally {
+      b.disabled = false;
+    }
+  };
+  document.fonts.load('20px VT323'); // já deixa a letra do recibo pronta: o compartilhar não espera download
   $('folha').onclick = () => imprime(`<div class="folhas">${jogos.map((g, i) => `<figure><figcaption>jogo ${i + 1}: ${nomeGrupo([g])}, ${g.length} números</figcaption><div class="volante">${volante(g)}</div></figure>`).join('')}</div>`);
   // quem imprime pelo menu do navegador também leva o recibo
   addEventListener('beforeprint', () => {
