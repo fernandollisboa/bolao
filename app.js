@@ -261,6 +261,20 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
   };
   $('mFecha').onclick = () => $('marcador').close();
 
+  // ---------- o letreiro ----------
+  // 16 vãos de lâmpada em cima e embaixo, 4 de cada lado; as vizinhas piscam trocadas e três estão queimadas
+  {
+    const W = 16, H = 4;
+    const roda = [];
+    for (let i = 0; i <= W; i++) roda.push([i / W, 0]);
+    for (let i = 1; i <= H; i++) roda.push([1, i / H]);
+    for (let i = W - 1; i >= 0; i--) roda.push([i / W, 1]);
+    for (let i = H - 1; i > 0; i--) roda.push([0, i / H]);
+    const onde = (v) => `calc(-7px + (100% + 14px) * ${v})`;
+    $('placa').insertAdjacentHTML('beforeend', roda.map(([x, y], i) =>
+      `<s class="${[5, 23, 24].includes(i) ? 'queimada' : i % 2 ? 'par' : ''}" style="left:${onde(x)};top:${onde(y)}"></s>`).join(''));
+  }
+
   // ---------- cara ----------
   const veste = (c) => {
     document.body.dataset.cara = c;

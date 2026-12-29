@@ -16,4 +16,4 @@ A página do bolão da Mega da Virada 2026 (concurso 3100), em https://bolao.tol
 
 Mudou um arquivo? Suba o número do `?v=` dele no `index.html`.
 
-A fonte VT323 é OFL 1.1 (`fonts/VT323-OFL.txt`).
+As fontes são OFL 1.1: VT323 (o recibo) e Limelight (o letreiro, só com as letras do título; mudou o título, baixe ela de novo no Google Fonts).
