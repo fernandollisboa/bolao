@@ -41,7 +41,14 @@ test('os dados que valem saem das cartas', () => {
   assert.equal(D.cartas.map((c) => c % 6 || 6).join(''), D.dados);
 });
 test('os jogos apostados são os que as cartas deram', () => {
-  assert.deepEqual(D.jogos, J.gera(N, J.PLANOS[D.plano], D.dados));
+  assert.deepEqual(D.jogos.slice(0, 13), J.gera(N, J.PLANOS[D.plano], D.dados));
+});
+test('o jogo que entrou depois não repete combinação e tem no máximo 2 números em comum com os outros', () => {
+  const [g, ...resto] = [...D.jogos].reverse();
+  assert.ok(D.jogos.length === 14 && g.length === 6 && g.every((n) => N.includes(n)));
+  for (const x of resto) assert.ok(x.filter((n) => g.includes(n)).length <= 2);
+  const c = J.chances(D.jogos, D.pagou);
+  assert.deepEqual([c.quadra, c.lucro, c.sena].map((x) => Math.round(1 / x)), [98, 129, 807482]);
 });
 test('o jogo de 7 paga como na tabela da Caixa', () => {
   const g = [1, 2, 3, 4, 5, 6, 7];

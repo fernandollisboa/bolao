@@ -103,10 +103,10 @@
     if (!pronto) return;
 
     $('resumo').textContent = `${jogos.length} jogos, ${reais(jogos.reduce((s, g) => s + JOGO.preco(g), 0)).replace(',00', '')}`;
-    const carimbo = D.registrado ? 'já apostado!' : dados === D.dados ? '' : 'rascunho';
+    const carimbo = D.falta ? `falta apostar ${D.falta}` : D.registrado ? 'já apostado!' : dados === D.dados ? '' : 'rascunho';
     $('carimbo').hidden = !carimbo;
     $('carimbo').textContent = carimbo;
-    $('carimbo').className = 'carimbo ' + (D.registrado ? 'vale' : '');
+    $('carimbo').className = 'carimbo ' + (D.registrado && !D.falta ? 'vale' : '');
     let n = 0;
     $('jogos').innerHTML = grupos().map((g) => `<h3>${nomeGrupo(g)}</h3><ol>${g.map((x) => {
       const a = x.filter((v) => saiu.includes(v)).length;
@@ -143,8 +143,8 @@
     comparou = dados;
     const numeros = gente.flatMap((p) => p.numeros);
     const celula = (x, casas) => `<td><b>${(x * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%</b><br>${umEm(x)}</td>`;
-    $('tipos').innerHTML = [[7, '8 de 7 +<br>5 de 6'], [6, '61 de 6'], [8, '2 de 8 +<br>5 de 6']].map(([p, nome]) => {
-      const g = JOGO.gera(numeros, JOGO.PLANOS[p], dados);
+    $('tipos').innerHTML = [[7, '8 de 7 +<br>6 de 6'], [6, '62 de 6'], [8, '2 de 8 +<br>6 de 6']].map(([p, nome]) => {
+      const g = p === D.plano ? jogos : JOGO.gera(numeros, [...JOGO.PLANOS[p], 6], dados); // com o jogo de 6 que entrou depois
       const c = JOGO.chances(g, D.pagou);
       return `<tr class="${p === D.plano ? 'nosso' : ''}"><td>${nome}<br><small>${reais(g.reduce((s, x) => s + JOGO.preco(x), 0)).replace(',00', '')}</small></td>${celula(c.quadra, 2)}${celula(c.lucro, 2)}${celula(c.sena, 5)}</tr>`;
     }).join('');
@@ -357,17 +357,21 @@
   $('link').onclick = () => copia(linkDaqui(), 'link copiado');
   // no recibo, lista comprida vai com dois jogos por linha
   const emDupla = (g) => (jogos.length > 20 ? g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)])) : g.map((x) => [x]));
-  function recibo() {
+  const sobra = (total) => {
+    const s = D.cota * D.participantes.length - total;
+    return [s < 0 ? 'FALTA' : 'SOBRA', reais(Math.abs(s))];
+  };
+  function reciboHtml() {
     let n = 0;
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
-    return `<article class="cupom"><h1>BOLÃO DA VIRADA</h1><p>concurso ${D.concurso} · sorteio ${quando(D.sorteio)}</p><p>${D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***'}</p><hr>
+    return `<article class="cupom"><h1>BOLÃO DA VIRADA</h1><p>concurso ${D.concurso} · sorteio ${quando(D.sorteio)}</p>${fechado ? '' : '<p>*** RASCUNHO ***</p>'}<hr>
 <table>${gente.map((p) => `<tr><td>${limpa(p.nome)}</td><td>${p.numeros.map(f2).join(' ')}</td></tr>`).join('')}</table><hr>
 ${grupos().map((g) => `<h2>${nomeGrupo(g)}</h2><table class="jj${jogos.length > 20 ? ' duas' : ''}">${emDupla(g).map((par) => `<tr>${par.map((x) => (par.length > 1 || jogos.length > 20 ? `<td>${f2(++n)}: ${x.map(f2).join(' ')}</td>` : `<td>${f2(++n)}</td><td>${x.map(f2).join(' ')}</td>`)).join('')}</tr>`).join('')}</table>`).join('')}<hr>
-<table><tr><td>${D.participantes.length} × ${reais(D.cota)}</td><td>${reais(D.cota * D.participantes.length)}</td></tr><tr><td>jogos</td><td>${reais(total)}</td></tr><tr class="tot"><td>SOBRA</td><td>${reais(D.cota * D.participantes.length - total)}</td></tr></table><hr>
+<table><tr><td>${D.participantes.length} × ${reais(D.cota)}</td><td>${reais(D.cota * D.participantes.length)}</td></tr><tr><td>jogos</td><td>${reais(total)}</td></tr><tr class="tot"><td>${sobra(total)[0]}</td><td>${sobra(total)[1]}</td></tr></table><hr>
 ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<div class="qr">${qrSvg(linkDaqui(), 'link do bolão')}</div>
-<p>lista de jogos do grupo, não é recibo da Caixa.<br>pra receber, vale a aposta registrada na Caixa.<br>prêmio dividido igual por ${D.participantes.length}</p><p>boa sorte, lisas!</p></article>`;
+<p>prêmio dividido igual por ${D.participantes.length}</p><p>boa sorte, lisas!</p></article>`;
   }
-  // o mesmo recibo, em blocos pro pdf.js (mudou um, mude o outro)
+  // o mesmo recibo, em blocos pro recibo.js (mudou um, mude o outro)
   function blocosRecibo() {
     let n = 0;
     const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
@@ -375,7 +379,7 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
     return [
       { titulo: 'BOLÃO DA VIRADA' },
       { centro: `concurso ${D.concurso} · sorteio ${quando(D.sorteio)}` },
-      { centro: D.registrado ? '*** APOSTADO ***' : dados === D.dados ? '*** VALENDO ***' : '*** RASCUNHO ***' },
+      ...(fechado ? [] : [{ centro: '*** RASCUNHO ***' }]),
       { corte: true },
       ...gente.map((p) => ({ par: [p.nome, p.numeros.map(f2).join(' ')] })),
       { corte: true },
@@ -383,22 +387,20 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
       { corte: true },
       { par: [`${D.participantes.length} × ${reais(D.cota)}`, reais(junto)] },
       { par: ['jogos', reais(total)] },
-      { par: ['SOBRA', reais(junto - total)], grande: true },
+      { par: sobra(total), grande: true },
       { corte: true },
       ...(dados ? [{ dados }] : []),
       { qr: linkDaqui() },
-      { centro: 'lista de jogos do grupo, não é recibo da Caixa.', menor: true },
-      { centro: 'pra receber, vale a aposta registrada na Caixa.', menor: true },
-      { centro: `prêmio dividido igual por ${D.participantes.length}`, menor: true },
+      { centro: `prêmio dividido igual por ${D.participantes.length}` },
       { centro: 'boa sorte, lisas!' },
     ];
   }
-  // no celular abre o compartilhar com o PDF já anexado; no computador (ou se não der) baixa o arquivo
-  $('pdf').onclick = async () => {
-    const b = $('pdf');
+  // no celular abre o compartilhar com o recibo já anexado; no computador (ou se não der) baixa o arquivo
+  $('recibo').onclick = async () => {
+    const b = $('recibo');
     b.disabled = true;
     try {
-      const f = new File([await reciboPdf(blocosRecibo())], `bolao-da-virada-${D.concurso}.pdf`, { type: 'application/pdf' });
+      const f = new File([await reciboPng(blocosRecibo())], `bolao-da-virada-${D.concurso}.png`, { type: 'image/png' });
       if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
         try {
           return await navigator.share({ files: [f] });
@@ -411,9 +413,9 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
       a.download = f.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      avisa('PDF baixado');
+      avisa('recibo baixado');
     } catch {
-      avisa('não deu pra fazer o PDF');
+      avisa('não deu pra fazer o recibo');
     } finally {
       b.disabled = false;
     }
@@ -421,7 +423,7 @@ ${dados ? `<p class="dd">${[...dados].map((d) => dado(+d)).join('')}</p>` : ''}<
   document.fonts.load('20px VT323'); // já deixa a letra do recibo pronta: o compartilhar não espera download
   // quem imprime pelo menu do navegador também leva o recibo
   addEventListener('beforeprint', () => {
-    if (jogos.length && !$('impresso').innerHTML) $('impresso').innerHTML = recibo();
+    if (jogos.length && !$('impresso').innerHTML) $('impresso').innerHTML = reciboHtml();
   });
   // não limpa no afterprint: no iPhone ele dispara antes de o PDF ficar pronto
 

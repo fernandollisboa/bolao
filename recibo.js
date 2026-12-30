@@ -1,15 +1,14 @@
-// O recibo em PDF, feito no próprio aparelho: desenha num canvas, com a letra do tô lisa, e embrulha a imagem num PDF de uma página.
-// Script comum: reciboPdf fica global pro app.js. Precisa do qr.js antes.
+// O recibo em PNG, feito no próprio aparelho: desenha num canvas, com a letra do tô lisa.
+// Script comum: reciboPng fica global pro app.js. Precisa do qr.js antes.
 /* global qrMatriz */
 
 // blocos: { titulo }, { centro, menor }, { sub }, { par: [esquerda, direita], grande }, { duas: [jogo, jogo] }, { corte: true }, { dados: '4162535' }, { qr: link }
 // eslint-disable-next-line no-unused-vars
-async function reciboPdf(blocos) {
+async function reciboPng(blocos) {
   const L = 333, M = 24, E = 4; // largura e margem em px de tela (333 px = 88 mm), e quantos pontos cada px ganha
   await document.fonts.load('20px VT323', 'ãç0');
   const c = document.createElement('canvas');
   const x = c.getContext('2d');
-  let alvo = null; // onde ficou o QR, que no PDF também é link
 
   // roda duas vezes: a primeira só mede a altura
   const desenha = (vale) => {
@@ -66,7 +65,6 @@ async function reciboPdf(blocos) {
         if (!m) continue;
         const p = 4, lado = m.length * p, e = Math.round((L - lado) / 2);
         if (vale) m.forEach((l, i) => l.forEach((v, j) => v && x.fillRect(e + j * p, y + i * p, p, p)));
-        alvo = { x: e, y, lado, link: b.qr };
         y += lado + 12;
       }
     }
@@ -81,35 +79,7 @@ async function reciboPdf(blocos) {
   x.fillRect(0, 0, L, A);
   x.fillStyle = x.strokeStyle = '#000';
   desenha(true);
-  const jpg = new Uint8Array(await (await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9))).arrayBuffer());
-
-  // o PDF na mão: catálogo, páginas, a página, a imagem, o que desenhar e o link do QR. 1 px de tela = 0,75 pt
-  const pt = (n) => +(n * 0.75).toFixed(2);
-  const pinta = `q ${pt(L)} 0 0 ${pt(A)} 0 0 cm /I Do Q`;
-  const partes = [];
-  const lugar = [];
-  let tam = 0;
-  const poe = (p) => {
-    const b = typeof p === 'string' ? new TextEncoder().encode(p) : p;
-    partes.push(b);
-    tam += b.length;
-  };
-  const objeto = (...ps) => {
-    lugar.push(tam);
-    poe(`${lugar.length} 0 obj\n`);
-    ps.forEach(poe);
-    poe('\nendobj\n');
-  };
-  const q = alvo || { x: 0, y: 0, lado: 0, link: '' };
-  poe('%PDF-1.4\n');
-  poe(new Uint8Array([37, 226, 227, 207, 211, 10])); // avisa que o arquivo é binário
-  objeto('<</Type/Catalog/Pages 2 0 R>>');
-  objeto('<</Type/Pages/Kids[3 0 R]/Count 1>>');
-  objeto(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pt(L)} ${pt(A)}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R/Annots[6 0 R]>>`);
-  objeto(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream');
-  objeto(`<</Length ${pinta.length}>>\nstream\n${pinta}\nendstream`);
-  objeto(`<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${pt(q.x)} ${pt(A - q.y - q.lado)} ${pt(q.x + q.lado)} ${pt(A - q.y)}]/A<</S/URI/URI(${q.link.replace(/[\\()]/g, '\\$&')})>>>>`);
-  const fim = tam;
-  poe(`xref\n0 ${lugar.length + 1}\n0000000000 65535 f \n${lugar.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<</Size ${lugar.length + 1}/Root 1 0 R>>\nstartxref\n${fim}\n%%EOF\n`);
-  return new Blob(partes, { type: 'application/pdf' });
+  const png = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  if (!png) throw new Error('png');
+  return png;
 }
