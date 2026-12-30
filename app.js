@@ -359,7 +359,7 @@
   const emDupla = (g) => (jogos.length > 20 ? g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)])) : g.map((x) => [x]));
   const sobra = (total) => {
     const s = D.cota * D.participantes.length - total;
-    return [s < 0 ? 'FALTA' : 'SOBRA', reais(Math.abs(s))];
+    return [s >= 0 ? 'SOBRA' : D.completou ? `${D.completou} completou` : 'FALTA', reais(Math.abs(s))];
   };
   function reciboHtml() {
     let n = 0;

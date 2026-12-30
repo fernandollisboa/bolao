@@ -42,6 +42,7 @@ const DADOS = {
     [9, 12, 14, 15, 17, 31], // entrou depois: só números que estavam em 4 jogos, com no máximo 2 em comum com cada um
   ],
   registrado: true, // conferido nos prints: os 13 primeiros efetivados, R$ 366
+  completou: 'Nandoe', // quem pôs do bolso o que as cotas não cobriram
   falta: 1, // quantos jogos da lista ainda não foram apostados
   // as seis dezenas, se a busca automática falhar: [1, 2, 3, 4, 5, 6]
   resultado: null,
