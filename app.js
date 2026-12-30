@@ -118,8 +118,7 @@
     if (novos) mostraBolinhas();
     novos = false;
     const c = JOGO.chances(jogos);
-    const total = jogos.reduce((s, g) => s + JOGO.preco(g), 0);
-    $('conta').innerHTML = `${reais(D.cota)} de cada, ${reais(total).replace(',00', '')} em jogos.<br>Quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)})<br>Quina ou mais: ${pct(c.quina)} (${umEm(c.quina)})<br>Sena: ${umEm(c.sena)}`;
+    $('conta').innerHTML = `Quadra ou mais: <b>${pct(c.quadra)}</b> (${umEm(c.quadra)})<br>Quina ou mais: ${pct(c.quina)} (${umEm(c.quina)})<br>Sena: ${(c.sena * 100).toLocaleString('pt-BR', { maximumFractionDigits: 6 })}% (${umEm(c.sena)})`;
     pintaResultado();
   }
 
