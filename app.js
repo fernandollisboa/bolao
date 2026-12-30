@@ -353,7 +353,6 @@
   };
   // ---------- levar embora ----------
   $('copia').onclick = () => copia(texto(), 'jogos copiados');
-  $('link').onclick = () => copia(linkDaqui(), 'link copiado');
   // no recibo, lista comprida vai com dois jogos por linha
   const emDupla = (g) => (jogos.length > 20 ? g.flatMap((_, i) => (i % 2 ? [] : [g.slice(i, i + 2)])) : g.map((x) => [x]));
   const sobra = (total) => {
