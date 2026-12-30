@@ -55,7 +55,7 @@ summary:focus-visible{outline:3px solid var(--foco)}
 #conta{margin-top:14px}
 #bolas{display:flex;gap:6px;margin-bottom:12px}#bolas span{flex-basis:46px;font-size:1.15em}
 .grande{font-size:1.5em;line-height:1.15}
-.carimbo{display:inline-block;font-size:.62em;padding:2px 8px;border:2px solid var(--erro);color:var(--erro);transform:rotate(-4deg);vertical-align:middle;margin-left:6px;border-radius:3px}
+.carimbo{display:inline-block;font-size:1em;padding:2px 8px;border:2px solid var(--erro);color:var(--erro);transform:rotate(-4deg);vertical-align:middle;margin-left:6px;border-radius:3px}
 .carimbo.vale{color:var(--certo);border-color:var(--certo)}
 .passos li{margin-bottom:12px}
 

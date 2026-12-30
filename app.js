@@ -102,8 +102,11 @@
       .map((n) => `<span class="${saiu.includes(n) ? 'saiu' : ''}">${f2(n)}</span>`).join(' · ')}</dd>`).join('');
     if (!pronto) return;
 
-    $('carimbo').textContent = D.registrado ? 'apostado' : dados === D.dados ? 'valendo' : 'rascunho';
-    $('carimbo').className = 'carimbo ' + (D.registrado || dados === D.dados ? 'vale' : '');
+    $('resumo').textContent = `${jogos.length} jogos, ${reais(jogos.reduce((s, g) => s + JOGO.preco(g), 0)).replace(',00', '')}`;
+    const carimbo = D.registrado ? 'já apostado!' : dados === D.dados ? '' : 'rascunho';
+    $('carimbo').hidden = !carimbo;
+    $('carimbo').textContent = carimbo;
+    $('carimbo').className = 'carimbo ' + (D.registrado ? 'vale' : '');
     let n = 0;
     $('jogos').innerHTML = grupos().map((g) => `<h3>${nomeGrupo(g)}</h3><ol>${g.map((x) => {
       const a = x.filter((v) => saiu.includes(v)).length;
