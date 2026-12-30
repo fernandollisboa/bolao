@@ -25,8 +25,22 @@ const DADOS = {
   cartas: [21, 16, 56, 47, 6, 61, 23],
   dados: '3425615',
   // depois de apostar: cole aqui os jogos (o site não sorteia mais nada) e ponha registrado: true
-  jogos: null,
-  registrado: false,
+  jogos: [
+    [3, 4, 7, 9, 31, 33, 53],
+    [3, 7, 8, 9, 10, 17, 19],
+    [3, 8, 9, 12, 18, 21, 24],
+    [3, 12, 15, 24, 26, 47, 53],
+    [4, 7, 14, 18, 21, 33, 37],
+    [4, 9, 10, 15, 19, 26, 33],
+    [4, 10, 12, 24, 33, 47, 52],
+    [10, 17, 19, 26, 31, 52, 53],
+    [4, 8, 14, 24, 31, 37],
+    [7, 15, 17, 21, 47, 53],
+    [8, 12, 18, 31, 37, 47],
+    [8, 14, 17, 19, 37, 52],
+    [14, 15, 18, 21, 26, 52],
+  ],
+  registrado: true, // conferido nos prints: os 13 efetivados, R$ 366
   // as seis dezenas, se a busca automática falhar: [1, 2, 3, 4, 5, 6]
   resultado: null,
 };
