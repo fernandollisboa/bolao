@@ -45,6 +45,6 @@ const DADOS = {
   completou: 'Nandoe', // quem pôs do bolso o que as cotas não cobriram
   falta: 0, // quantos jogos da lista ainda não foram apostados
   // as seis dezenas, se a busca automática falhar: [1, 2, 3, 4, 5, 6]
-  resultado: null,
+  resultado: [5, 15, 35, 49, 54, 59],
 };
 if (typeof module !== 'undefined') module.exports = DADOS;
